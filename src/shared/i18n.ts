@@ -135,7 +135,8 @@ const zh = {
 
   'popup.statusTitle': '当前页面',
   'popup.unsupportedPage': '当前页面不支持扩展控制',
-  'popup.videoCount': '发现 {count} 个可控制视频',
+  'popup.videoCountOne': '发现 {count} 个可控制视频',
+  'popup.videoCountMany': '发现 {count} 个可控制视频',
   'popup.noVideos': '当前页面未发现视频',
   'popup.disabledSite': '已在本站禁用扩展',
   'popup.tempDisabled': '已临时暂停快捷键',
@@ -290,7 +291,7 @@ const en: Record<MessageKey, string> = {
   'group.system': 'System',
 
   'action.playPause': 'Play / Pause',
-  'action.fullscreen': 'Fullscreen / Exit fullscreen',
+  'action.fullscreen': 'Fullscreen',
   'action.seekBack': 'Seek back',
   'action.seekForward': 'Seek forward',
   'action.seekBackLarge': 'Seek back further',
@@ -395,7 +396,8 @@ const en: Record<MessageKey, string> = {
 
   'popup.statusTitle': 'Current page',
   'popup.unsupportedPage': 'This page is not supported',
-  'popup.videoCount': '{count} controllable video(s) found',
+  'popup.videoCountOne': '1 controllable video found',
+  'popup.videoCountMany': '{count} controllable videos found',
   'popup.noVideos': 'No videos found on this page',
   'popup.disabledSite': 'Extension is disabled on this site',
   'popup.tempDisabled': 'Shortcuts are temporarily paused',
@@ -422,7 +424,7 @@ const en: Record<MessageKey, string> = {
   'options.nav.sites': 'Site Rules',
   'options.nav.about': 'About',
   'options.title': 'Settings',
-  'options.autoSave': 'Changes are saved automatically',
+  'options.autoSave': 'Changes save automatically',
   'options.saving': 'Saving…',
 
   'shortcuts.title': 'Keyboard Shortcuts',

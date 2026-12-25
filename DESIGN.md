@@ -1,6 +1,6 @@
 # DESIGN.md — Neutral Utility（中性工具界面）
 
-> 版本：0.6.0 · 更新：2026-12-25
+> 版本：0.6.1 · 更新：2026-12-25
 > 适用范围：Video Controller 扩展全部界面 —— 页面内 HUD（悬浮入口、视频列表、Toast、快捷键面板）、Popup、Options 设置中心与扩展图标。
 
 ## 1. 方向

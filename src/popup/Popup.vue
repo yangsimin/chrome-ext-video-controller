@@ -131,8 +131,9 @@ const statusText = computed(() => {
     return t('popup.connectFailed')
   if (status.value?.tempDisabled)
     return t('popup.tempDisabled')
-  if ((status.value?.videoCount ?? 0) > 0)
-    return t('popup.videoCount', { count: status.value?.videoCount ?? 0 })
+  const count = status.value?.videoCount ?? 0
+  if (count > 0)
+    return t(count === 1 ? 'popup.videoCountOne' : 'popup.videoCountMany', { count })
   return t('popup.noVideos')
 })
 
@@ -306,7 +307,7 @@ onMounted(async () => {
     </section>
 
     <div class="vc-popup__body">
-      <section class="vc-card vc-status">
+      <section class="vc-status">
         <div class="vc-status__head">
           <span class="vc-meta-label">{{ t('popup.statusTitle') }}</span>
           <span class="vc-domain" :title="hostname">
@@ -363,7 +364,7 @@ onMounted(async () => {
         </button>
       </div>
 
-      <section class="vc-card vc-quick">
+      <section class="vc-quick">
         <div class="vc-quick__head">
           <h2 class="vc-quick__title">
             {{ t('popup.quickTitle') }}

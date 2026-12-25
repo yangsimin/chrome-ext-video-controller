@@ -11,6 +11,24 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '0.6.1',
+    date: '2026-12-25',
+    titleZh: '修复 Popup 间距与英文文案',
+    titleEn: 'Popup spacing and English copy fixes',
+    notesZh: [
+      'Popup 统一 16px 左右栅格：便签、状态区、操作按钮、常用快捷键与页脚外缘对齐',
+      '状态区与快捷键区改为通栏分区并恢复完整留白，分隔线保持一致',
+      '主按钮与设置按钮改为等宽；修正英文下快捷键标签截断与视频数量单复数',
+      'Options 侧栏保存状态的英文换行与状态点对齐修正',
+    ],
+    notesEn: [
+      'Popup now follows one 16px gutter: note, status, actions, essential keys and footer share the same edges',
+      'Status and shortcut blocks became full-width sections with proper inner padding and consistent dividers',
+      'Shortcuts and Settings buttons are equal width; fixed truncated English labels and video-count plurals',
+      'Fixed the English autosave status wrap and status dot alignment in the options sidebar',
+    ],
+  },
+  {
     version: '0.6.0',
     date: '2026-12-25',
     titleZh: '界面视觉收敛',
