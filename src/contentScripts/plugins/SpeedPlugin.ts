@@ -6,6 +6,8 @@ export class SpeedPlugin implements Plugin {
   // 播放倍速的调节步长：0.2 = 20%
   RATE_STEP = 0.2
   MIN_RATE = 0.1
+  // Chrome 支持的最大播放倍速，超过后设置会抛 NotSupportedError
+  MAX_RATE = 16
 
   onKeyUp() {
     return false
@@ -28,7 +30,7 @@ export class SpeedPlugin implements Plugin {
         break
       case 'c':
         playbackRate += this.RATE_STEP
-        video.playbackRate = +playbackRate.toFixed(2)
+        video.playbackRate = Math.min(+playbackRate.toFixed(2), this.MAX_RATE)
         break
     }
     toast.show(`速度：${video.playbackRate.toFixed(2)}x`)

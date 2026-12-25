@@ -17,20 +17,31 @@ export class VolumePlugin implements Plugin {
     if (!mapKeys.includes(key))
       return false
 
+    // 长按静音键时忽略自动重复，避免静音状态反复切换
+    if (key === 'm' && event.repeat)
+      return true
+
     let volume = video.volume
     switch (key) {
       case 'j':
         volume -= this.VOLUME_STEP
-        video.volume = Math.max(volume, this.MIN_VOLUME)
+        video.volume = Math.min(Math.max(+volume.toFixed(2), this.MIN_VOLUME), this.MAX_VOLUME)
         break
       case 'k':
         volume += this.VOLUME_STEP
-        video.volume = Math.min(volume, this.MAX_VOLUME)
+        video.volume = Math.min(Math.max(+volume.toFixed(2), this.MIN_VOLUME), this.MAX_VOLUME)
         break
       case 'm':
         video.muted = !video.muted
+        break
     }
-    toast?.show(`音量：${(video.volume * 100).toFixed(0)}%`)
+
+    const volumePercent = Math.round(video.volume * 100)
+    if (key === 'm')
+      toast.show(video.muted ? '静音' : `取消静音：${volumePercent}%`)
+    else
+      toast.show(`音量：${volumePercent}%`)
+
     return true
   }
 }

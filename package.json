@@ -1,10 +1,10 @@
 {
   "name": "video-controller",
   "displayName": "Video Controller",
-  "version": "0.0.1",
+  "version": "0.1.0",
   "private": true,
-  "packageManager": "pnpm@8.3.1",
-  "description": "[description]",
+  "packageManager": "pnpm@9.8.0",
+  "description": "通过键盘快捷键控制网页视频的播放、进度、倍速、音量与全屏",
   "scripts": {
     "dev": "npm run clear && cross-env NODE_ENV=development run-p dev:*",
     "dev-firefox": "npm run clear && cross-env NODE_ENV=development EXTENSION=firefox run-p dev:*",
@@ -25,8 +25,7 @@
     "start:firefox": "web-ext run --source-dir ./extension --target=firefox-desktop",
     "clear": "rimraf --glob extension/dist extension/manifest.json extension.*",
     "lint": "eslint --cache .",
-    "test": "vitest test",
-    "test:e2e": "playwright test",
+    "test": "vitest run",
     "postinstall": "simple-git-hooks",
     "typecheck": "tsc --noEmit"
   },
@@ -61,9 +60,9 @@
     "unplugin-icons": "^0.16.1",
     "unplugin-vue-components": "^0.24.1",
     "vite": "^4.3.5",
+    "vitest": "^0.31.0",
     "vue": "^3.2.47",
     "web-ext": "^7.6.2",
-    "webext-bridge": "^6.0.1",
     "webextension-polyfill": "^0.10.0"
   },
   "simple-git-hooks": {

@@ -17,8 +17,12 @@ export class PausePlugin implements Plugin {
     if (!mapKeys.includes(key))
       return false
 
+    // 长按空格时忽略自动重复，避免播放状态反复切换
+    if (event.repeat)
+      return true
+
     if (video.paused) {
-      video.play()
+      video.play().catch(() => toast.show('播放失败'))
       toast.show('播放')
     }
     else {

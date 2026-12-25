@@ -11,28 +11,27 @@ export class ProgressPlugin implements Plugin {
 
   onKeyDown({ event, video, toast }: Context) {
     const { key } = event
-    const mapKeys = ['h', 'l', 'H', 'L']
-    if (!mapKeys.includes(key))
+    const deltaMap: Record<string, number> = {
+      h: -this.TIME_STEP,
+      l: this.TIME_STEP,
+      H: -this.TIME_STEP * 2,
+      L: this.TIME_STEP * 2,
+    }
+    const delta = deltaMap[key]
+    if (delta === undefined)
       return false
 
-    switch (key) {
-      case 'h':
-        video.currentTime -= this.TIME_STEP
-        toast.show(`后退：${this.TIME_STEP}s`)
-        break
-      case 'l':
-        video.currentTime += this.TIME_STEP
-        toast.show(`前进：${this.TIME_STEP}s`)
-        break
-      case 'H':
-        video.currentTime -= this.TIME_STEP * 2
-        toast.show(`后退：${this.TIME_STEP * 2}s`)
-        break
-      case 'L':
-        video.currentTime += this.TIME_STEP * 2
-        toast.show(`前进：${this.TIME_STEP * 2}s`)
-        break
+    const maxTime = Number.isFinite(video.duration) ? video.duration : Number.POSITIVE_INFINITY
+    const targetTime = Math.min(Math.max(video.currentTime + delta, 0), maxTime)
+
+    try {
+      video.currentTime = targetTime
     }
+    catch {
+      return true
+    }
+
+    toast.show(`${delta > 0 ? '前进' : '后退'}：${Math.abs(delta)}s`)
     return true
   }
 }

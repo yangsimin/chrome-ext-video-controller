@@ -35,9 +35,7 @@ export async function getManifest() {
       128: './assets/icon-512.png',
     },
     permissions: [
-      'tabs',
       'storage',
-      'activeTab',
     ],
     host_permissions: ['*://*/*'],
     content_scripts: [
@@ -48,6 +46,9 @@ export async function getManifest() {
         js: [
           'dist/contentScripts/index.global.js',
         ],
+        // 注入所有 iframe（含跨域 iframe），每个 frame 独立控制本 frame 内的视频
+        all_frames: true,
+        match_about_blank: true,
       },
     ],
     web_accessible_resources: [
@@ -62,15 +63,6 @@ export async function getManifest() {
         ? `script-src \'self\' http://localhost:${port}; object-src \'self\'`
         : 'script-src \'self\'; object-src \'self\'',
     },
-  }
-
-  // FIXME: not work in MV3
-  if (isDev && false) {
-    // for content script, as browsers will cache them for each reload,
-    // we use a background script to always inject the latest version
-    // see src/background/contentScriptHMR.ts
-    delete manifest.content_scripts
-    manifest.permissions?.push('webNavigation')
   }
 
   return manifest

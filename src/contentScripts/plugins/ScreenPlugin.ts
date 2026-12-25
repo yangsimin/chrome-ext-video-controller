@@ -11,13 +11,22 @@ export class ScreenPlugin implements Plugin {
     if (!mapKeys.includes(key))
       return false
 
+    // 长按 f 时忽略自动重复，避免反复进入/退出全屏
+    if (event.repeat)
+      return true
+
     if (document.fullscreenElement) {
       document.exitFullscreen()
-      toast.show('退出全屏')
+        .then(() => toast.show('退出全屏'))
+        .catch(() => {})
+    }
+    else if (typeof video.requestFullscreen === 'function') {
+      video.requestFullscreen()
+        .then(() => toast.show('全屏'))
+        .catch(() => toast.show('全屏失败'))
     }
     else {
-      video.requestFullscreen()
-      toast.show('全屏')
+      toast.show('当前视频不支持全屏')
     }
 
     return true

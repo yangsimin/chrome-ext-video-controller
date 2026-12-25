@@ -1,14 +1,17 @@
 const TOAST_TEXT_COLOR = '#ff5159'
 const TOAST_BACKGROUND = 'rgba(0,0,0,0.9)'
 const TOAST_TEXT_SIZE = '20px'
+const TOAST_FADE_DURATION = 1000
 
 // 信息提示弹框
 export class Toast {
-  private divEl
-  private timer: NodeJS.Timer | undefined
-  private transitionTimer: NodeJS.Timer | undefined
+  private divEl: HTMLDivElement
+  private container: HTMLElement
+  private timer: ReturnType<typeof setTimeout> | undefined
+  private transitionTimer: ReturnType<typeof setTimeout> | undefined
 
-  constructor() {
+  constructor(container: HTMLElement = document.documentElement) {
+    this.container = container
     this.timer = undefined
     this.transitionTimer = undefined
     // 1. 创建 toast 标签
@@ -26,47 +29,44 @@ export class Toast {
       zIndex: '99999999999999999',
       backgroundColor: TOAST_BACKGROUND,
       borderRadius: '99999px',
+      pointerEvents: 'none',
     }
     Object.assign(this.divEl.style, style)
   }
 
   // 展示toast
   show(text = '未设置文字', duration = 1000) {
+    clearTimeout(this.timer)
+    clearTimeout(this.transitionTimer)
+    this.timer = undefined
+    this.transitionTimer = undefined
+
     this.divEl.textContent = text
-    this._setVisible(true)
+    this._resetOpacity()
+    if (!this.divEl.isConnected)
+      this.container.append(this.divEl)
+
     this.timer = setTimeout(() => {
-      this._setVisible(false)
+      this.timer = undefined
+      this._hide()
     }, duration)
   }
 
-  // 设置toast是否可见
-  _setVisible(visible: boolean) {
-    if (!visible) {
-      const duration = 1000
-      if (document.documentElement.contains(this.divEl)) {
-        this.divEl.style.transition = `${duration}ms`
-        this.divEl.style.opacity = '0'
-        this.transitionTimer = setTimeout(() => {
-          this.divEl.remove()
-        }, duration)
-      }
-    }
-    else {
-      // 重置样式
-      this._resetOpacity()
-      if (document.documentElement.contains(this.divEl)) {
-        // 如果是要显示toast，而且toast已经在dom中
-        // 重置计时器
-        clearTimeout(this.timer)
-        clearTimeout(this.transitionTimer)
-        return
-      }
-      document.documentElement.append(this.divEl)
-    }
+  // 淡出并移除
+  private _hide() {
+    if (!this.divEl.isConnected)
+      return
+
+    this.divEl.style.transition = `${TOAST_FADE_DURATION}ms`
+    this.divEl.style.opacity = '0'
+    this.transitionTimer = setTimeout(() => {
+      this.transitionTimer = undefined
+      this.divEl.remove()
+    }, TOAST_FADE_DURATION)
   }
 
   // 重置样式
-  _resetOpacity() {
+  private _resetOpacity() {
     const style = {
       opacity: 1,
       transition: 'none',
