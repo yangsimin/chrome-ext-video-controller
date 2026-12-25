@@ -11,6 +11,26 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '0.7.1',
+    date: '2026-12-25',
+    titleZh: '统一设置中心间距与栅格对称',
+    titleEn: 'Consistent spacing and symmetrical columns in Options',
+    notesZh: [
+      'Options 四个分区改为统一纵向节奏：页头、卡片、提示与页脚间距统一 12px，卡片之间不再贴边',
+      '卡片统一 16px 内边距；设置行上下 12px、最小高 44px，首行去掉上内边距、末行去掉下内边距',
+      '修复双列快捷键分隔线两侧留白不等：左右列各保留 24px 对称留白，内容等宽',
+      '快捷键行统一 56px 高，标签、键帽与重置图标垂直居中对齐，双列底部对齐',
+      '站点、关于与空/错误状态的内外边距同步调整；版本升至 0.7.1',
+    ],
+    notesEn: [
+      'Options now uses one vertical rhythm: header, cards, hints and footer are separated by 12px, and cards no longer touch',
+      'Every card uses 16px padding; setting rows have 12px vertical padding and a 44px minimum height with first/last rows trimmed',
+      'Fixed unequal gaps around the shortcut column divider: both columns keep matching 24px inner gutters and equal widths',
+      'Shortcut rows share a 56px height, centering labels, keycaps and reset icons with matching column bottoms',
+      'Sites, About, empty and error states follow the same spacing; version bumped to 0.7.1',
+    ],
+  },
+  {
     version: '0.7.0',
     date: '2026-12-25',
     titleZh: '增强边框层次与明暗主题一致性',

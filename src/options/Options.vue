@@ -447,6 +447,7 @@ onBeforeUnmount(() => {
                     v-for="action in group.actions"
                     :key="action.id"
                     class="vc-shortcut-row"
+                    :class="{ 'vc-shortcut-row--single': !action.descKey }"
                   >
                     <div class="vc-shortcut-row__info">
                       <div class="vc-shortcut-row__label">

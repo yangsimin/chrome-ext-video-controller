@@ -1,6 +1,6 @@
 {
   "name": "Neutral Utility",
-  "version": "0.7.0",
+  "version": "0.7.1",
   "updated": "2026-12-25",
   "platform": "web",
   "direction": "No visual concept: system fonts, neutral greys, white surfaces and one functional blue accent. HUD stays a dark neutral panel.",
@@ -93,7 +93,10 @@
     "radiusCard": "10px",
     "radiusDialog": "12px",
     "controlHeight": "32px",
-    "dockSize": "40px"
+    "dockSize": "40px",
+    "cardPadding": "16px",
+    "rowHeight": "44px-56px",
+    "sectionGap": "12px"
   },
   "motion": {
     "ease": "cubic-bezier(0.2, 0, 0, 1)",

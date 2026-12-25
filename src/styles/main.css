@@ -160,7 +160,7 @@ button {
 /* ------------------------------------------------------------------ */
 
 .vc-card {
-  padding: 13px 16px;
+  padding: 16px;
   border: 1px solid var(--vc-line);
   border-radius: 10px;
   background: var(--vc-surface);
@@ -185,9 +185,17 @@ button {
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  margin-bottom: 2px;
-  padding: 1px 0 10px;
+  padding: 0 0 12px;
   border-bottom: 1px solid var(--vc-line);
+}
+
+.vc-card__head + .vc-field-row {
+  padding-top: 12px;
+  border-top: none;
+}
+
+.vc-card__head + .vc-desc {
+  margin-top: 12px;
 }
 
 .vc-row {
@@ -237,7 +245,7 @@ button {
 }
 
 .vc-hint {
-  margin: 10px 0 0;
+  margin: 0;
   font-size: 11px;
   line-height: 1.5;
   color: var(--vc-muted);
@@ -693,10 +701,14 @@ button {
   display: flex;
   align-items: flex-start;
   gap: 6px;
-  margin: 6px 0 0;
+  margin: 0;
   font-size: 11px;
   line-height: 1.5;
   color: var(--vc-danger);
+}
+
+.vc-card > .vc-alert {
+  margin-top: 10px;
 }
 
 .vc-alert--warning,
@@ -999,7 +1011,7 @@ button {
 
 .vc-options {
   min-height: 100vh;
-  padding: 28px 24px 64px;
+  padding: 28px 24px 56px;
   background: var(--vc-bg);
 }
 
@@ -1024,6 +1036,7 @@ button {
   display: flex;
   align-items: center;
   gap: 9px;
+  padding: 0 10px;
 }
 
 .vc-rail__name {
@@ -1052,7 +1065,7 @@ button {
   gap: 8px;
   width: 100%;
   min-height: 34px;
-  padding: 0 10px;
+  padding: 0 9px;
   border: 1px solid transparent;
   border-radius: 8px;
   background: transparent;
@@ -1120,15 +1133,17 @@ button {
 
 .vc-main {
   min-width: 0;
-  padding-bottom: 40px;
 }
 
 .vc-section {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
   animation: vc-rise 160ms var(--vc-ease) both;
 }
 
 .vc-page-head {
-  margin-bottom: 14px;
+  margin-bottom: 0;
 }
 
 .vc-panel-title {
@@ -1159,17 +1174,18 @@ button {
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  padding: 11px 0;
+  min-height: 44px;
+  padding: 12px 0;
   border-top: 1px solid var(--vc-line);
 }
 
-.vc-field-row:first-child,
-.vc-card__head + .vc-field-row {
+.vc-field-row:first-child {
+  padding-top: 0;
   border-top: none;
 }
 
 .vc-field-row:last-child {
-  padding-bottom: 2px;
+  padding-bottom: 0;
 }
 
 .vc-field-row__info {
@@ -1190,29 +1206,38 @@ button {
 }
 
 /* shortcuts — one surface, two semantic columns */
-.vc-shortcut-card {
-  padding: 12px 16px 8px;
-}
-
 .vc-shortcut-toolbar {
   display: flex;
   align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 10px;
-  padding-bottom: 6px;
+  padding-bottom: 12px;
+}
+
+.vc-shortcut-toolbar > .vc-btn {
+  margin-left: auto;
+}
+
+.vc-shortcut-card > .vc-alert {
+  margin-top: 0;
+  padding-bottom: 12px;
 }
 
 .vc-shortcut-cols {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  margin-top: 2px;
+  margin-top: 0;
   border-top: 1px solid var(--vc-line);
 }
 
 .vc-shortcut-col {
   min-width: 0;
-  padding-top: 10px;
+  padding-top: 12px;
+}
+
+.vc-shortcut-col:first-child {
+  padding-right: 24px;
 }
 
 .vc-shortcut-col + .vc-shortcut-col {
@@ -1220,12 +1245,8 @@ button {
   border-left: 1px solid var(--vc-line);
 }
 
-.vc-shortcut-group {
-  padding-bottom: 6px;
-}
-
 .vc-shortcut-group + .vc-shortcut-group {
-  margin-top: 4px;
+  margin-top: 8px;
 }
 
 .vc-shortcut-group__head {
@@ -1233,7 +1254,7 @@ button {
   align-items: baseline;
   justify-content: space-between;
   gap: 8px;
-  padding-bottom: 2px;
+  padding-bottom: 6px;
 }
 
 .vc-shortcut-group__title {
@@ -1248,14 +1269,22 @@ button {
   align-items: flex-start;
   justify-content: space-between;
   gap: 10px;
-  min-height: 42px;
+  min-height: 56px;
   padding: 8px 0;
   border-top: 1px solid var(--vc-line);
 }
 
+.vc-shortcut-row--single {
+  align-items: center;
+}
+
+.vc-shortcut-row--single .vc-shortcut-row__info {
+  padding-top: 0;
+}
+
 .vc-shortcut-row__info {
   min-width: 0;
-  padding-top: 2px;
+  padding-top: 6px;
 }
 
 .vc-shortcut-row__label {
@@ -1279,7 +1308,12 @@ button {
 }
 
 .vc-shortcut-row__actions .vc-icon-btn {
+  margin-top: 2px;
   opacity: 0.35;
+}
+
+.vc-shortcut-col .vc-shortcut-group:last-child .vc-shortcut-row:last-child {
+  padding-bottom: 0;
 }
 
 .vc-shortcut-row:hover .vc-icon-btn,
@@ -1287,15 +1321,10 @@ button {
   opacity: 1;
 }
 
-.vc-about-privacy {
-  margin-top: 4px;
-}
-
 /* sites */
 .vc-site-add {
   display: flex;
   gap: 8px;
-  padding-bottom: 4px;
 }
 
 .vc-site-add .vc-input {
@@ -1304,26 +1333,29 @@ button {
 }
 
 .vc-site-list {
-  margin: 8px 0 0;
+  margin: 12px 0 0;
   padding: 0;
   list-style: none;
 }
 
-.vc-site-item {
+.vc-site-item,
+.vc-pref-item {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
   min-height: 44px;
-  padding: 7px 0;
   border-top: 1px solid var(--vc-line);
 }
 
-.vc-site-item:first-child {
+.vc-site-item:first-child,
+.vc-pref-item:first-child {
   border-top: none;
 }
 
 .vc-site-item__domain {
+  flex: 1 1 auto;
+  min-width: 0;
   overflow: hidden;
   font-family: var(--vc-font-mono);
   font-size: 11.5px;
@@ -1338,20 +1370,6 @@ button {
   white-space: nowrap;
 }
 
-.vc-pref-item {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  min-height: 40px;
-  padding: 6px 0;
-  border-top: 1px solid var(--vc-line);
-}
-
-.vc-pref-item:first-child {
-  border-top: none;
-}
-
 .vc-pref-item__meta {
   font-family: var(--vc-font-mono);
   font-size: 10.5px;
@@ -1360,8 +1378,8 @@ button {
 }
 
 .vc-empty {
-  margin-top: 8px;
-  padding: 11px 12px;
+  margin-top: 12px;
+  padding: 12px;
   border: 1px solid var(--vc-line);
   border-radius: 8px;
   background: var(--vc-bg);
@@ -1375,8 +1393,7 @@ button {
 }
 
 .vc-empty .vc-btn {
-  margin-top: 2px;
-  padding-left: 0;
+  margin: 2px 0 0 -8px;
   color: var(--vc-accent-text);
   font-weight: 500;
 }
@@ -1392,7 +1409,7 @@ button {
   align-items: flex-start;
   justify-content: space-between;
   gap: 14px;
-  padding: 2px 0 10px;
+  padding: 0 0 12px;
 }
 
 .vc-about-hero__brand {
@@ -1414,19 +1431,23 @@ button {
 }
 
 .vc-changelog {
-  margin: 4px 0 0;
+  margin: 12px 0 0;
   padding: 0;
   list-style: none;
 }
 
 .vc-changelog__item {
-  padding: 11px 0;
+  padding: 12px 0;
   border-top: 1px solid var(--vc-line);
 }
 
 .vc-changelog__item:first-child {
+  padding-top: 0;
   border-top: none;
-  padding-top: 2px;
+}
+
+.vc-changelog__item:last-child {
+  padding-bottom: 0;
 }
 
 .vc-changelog__head {
@@ -1467,7 +1488,7 @@ button {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-  margin-top: 10px;
+  margin-top: 12px;
 }
 
 .vc-danger-zone {
@@ -1476,8 +1497,8 @@ button {
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 10px;
-  margin-top: 12px;
-  padding: 11px 16px;
+  margin-top: 0;
+  padding: 16px;
   border: 1px solid var(--vc-danger-border);
   border-radius: 10px;
   background: var(--vc-surface);
@@ -1493,7 +1514,7 @@ button {
 }
 
 .vc-about-footer {
-  margin: 14px 0 0;
+  margin: 0;
   font-size: 10.5px;
   color: var(--vc-muted);
 }
@@ -1501,7 +1522,7 @@ button {
 /* responsive */
 @media (max-width: 860px) {
   .vc-options {
-    padding: 16px 14px 40px;
+    padding: 16px 16px 32px;
   }
 
   .vc-shell {
@@ -1547,9 +1568,14 @@ button {
     grid-template-columns: 1fr;
   }
 
+  .vc-shortcut-col:first-child {
+    padding-right: 0;
+    padding-bottom: 12px;
+  }
+
   .vc-shortcut-col + .vc-shortcut-col {
-    margin-top: 10px;
-    padding-top: 10px;
+    margin-top: 0;
+    padding-top: 12px;
     padding-left: 0;
     border-left: none;
     border-top: 1px solid var(--vc-line);
