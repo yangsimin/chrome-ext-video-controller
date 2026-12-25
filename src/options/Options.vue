@@ -179,17 +179,6 @@ function resetHudPosition() {
   settings.value.feedback.hudPosition = null
 }
 
-const previewKey = computed(() => formatKeyToken(settings.value.shortcuts.speedUp, locale.value))
-const previewText = computed(() => t('toast.speed', {
-  rate: (1 + settings.value.behavior.speedStep).toFixed(2),
-}))
-const previewMeta = computed(() => {
-  const position = settings.value.feedback.toastPosition === 'bottom-right'
-    ? t('feedback.positionBottomRight')
-    : t('feedback.positionTopCenter')
-  return `${position} · ${settings.value.feedback.toastDuration} ${t('feedback.ms')}`
-})
-
 /* ---------------- site rules & preferences ---------------- */
 
 const newSite = ref('')
@@ -370,15 +359,19 @@ onBeforeUnmount(() => {
         <section v-if="activeSection === 'shortcuts'" class="vc-section">
           <header class="vc-page-head">
             <h1 class="vc-panel-title">
-              <span class="vc-marked">{{ t('shortcuts.title') }}</span>
+              {{ t('shortcuts.title') }}
             </h1>
             <p class="vc-panel-desc">
               {{ t('shortcuts.desc') }}
             </p>
           </header>
 
-          <div class="vc-card">
-            <div class="vc-toolbar">
+          <p v-if="shortcutNotice" class="vc-alert vc-alert--notice" role="alert">
+            {{ shortcutNotice }}
+          </p>
+
+          <div class="vc-card vc-shortcut-card">
+            <div class="vc-shortcut-toolbar">
               <div class="vc-toolbar__group">
                 <span class="vc-label">{{ t('shortcuts.preset') }}</span>
                 <div class="vc-seg" role="group" :aria-label="t('shortcuts.preset')">
@@ -433,63 +426,58 @@ onBeforeUnmount(() => {
             <p v-if="prefixError" class="vc-alert" role="alert">
               {{ prefixError }}
             </p>
-          </div>
 
-          <p v-if="shortcutNotice" class="vc-alert vc-alert--notice" role="alert">
-            {{ shortcutNotice }}
-          </p>
-
-          <div class="vc-shortcut-grid">
-            <div
-              v-for="(column, columnIndex) in shortcutColumns"
-              :key="columnIndex"
-              class="vc-shortcut-col"
-            >
-              <section
-                v-for="group in column"
-                :key="group.id"
-                class="vc-card vc-shortcut-group"
+            <div class="vc-shortcut-cols">
+              <div
+                v-for="(column, columnIndex) in shortcutColumns"
+                :key="columnIndex"
+                class="vc-shortcut-col"
               >
-                <header class="vc-shortcut-group__head">
-                  <h2 class="vc-shortcut-group__title">
-                    {{ t(group.labelKey as MessageKey) }}
-                  </h2>
-                  <span class="vc-shortcut-group__count">{{ String(group.actions.length).padStart(2, '0') }}</span>
-                </header>
-                <div
-                  v-for="action in group.actions"
-                  :key="action.id"
-                  class="vc-shortcut-row"
+                <section
+                  v-for="group in column"
+                  :key="group.id"
+                  class="vc-shortcut-group"
                 >
-                  <div class="vc-shortcut-row__info">
-                    <div class="vc-shortcut-row__label">
-                      {{ t(action.labelKey as MessageKey) }}
+                  <header class="vc-shortcut-group__head">
+                    <h2 class="vc-shortcut-group__title">
+                      {{ t(group.labelKey as MessageKey) }}
+                    </h2>
+                  </header>
+                  <div
+                    v-for="action in group.actions"
+                    :key="action.id"
+                    class="vc-shortcut-row"
+                  >
+                    <div class="vc-shortcut-row__info">
+                      <div class="vc-shortcut-row__label">
+                        {{ t(action.labelKey as MessageKey) }}
+                      </div>
+                      <p v-if="action.descKey" class="vc-desc">
+                        {{ t(action.descKey as MessageKey) }}
+                      </p>
                     </div>
-                    <p v-if="action.descKey" class="vc-desc">
-                      {{ t(action.descKey as MessageKey) }}
-                    </p>
+                    <div class="vc-shortcut-row__actions">
+                      <KeyRecorder
+                        :action="action.id"
+                        :model-value="settings.shortcuts[action.id]"
+                        :shortcuts="settings.shortcuts"
+                        :prefix-mode="settings.behavior.prefixMode"
+                        :prefix-key="settings.behavior.prefixKey"
+                        @change="token => onShortcutChange(action.id, token)"
+                      />
+                      <button
+                        type="button"
+                        class="vc-icon-btn"
+                        :title="t('shortcuts.resetOne')"
+                        :aria-label="`${t('shortcuts.resetOne')}: ${t(action.labelKey as MessageKey)}`"
+                        @click="resetShortcut(action.id)"
+                      >
+                        <AppIcon name="reset" :size="14" />
+                      </button>
+                    </div>
                   </div>
-                  <div class="vc-shortcut-row__actions">
-                    <KeyRecorder
-                      :action="action.id"
-                      :model-value="settings.shortcuts[action.id]"
-                      :shortcuts="settings.shortcuts"
-                      :prefix-mode="settings.behavior.prefixMode"
-                      :prefix-key="settings.behavior.prefixKey"
-                      @change="token => onShortcutChange(action.id, token)"
-                    />
-                    <button
-                      type="button"
-                      class="vc-icon-btn"
-                      :title="t('shortcuts.resetOne')"
-                      :aria-label="`${t('shortcuts.resetOne')}: ${t(action.labelKey as MessageKey)}`"
-                      @click="resetShortcut(action.id)"
-                    >
-                      <AppIcon name="reset" :size="14" />
-                    </button>
-                  </div>
-                </div>
-              </section>
+                </section>
+              </div>
             </div>
           </div>
 
@@ -502,7 +490,7 @@ onBeforeUnmount(() => {
         <section v-else-if="activeSection === 'behavior'" class="vc-section">
           <header class="vc-page-head">
             <h1 class="vc-panel-title">
-              <span class="vc-marked">{{ t('behavior.title') }}</span>
+              {{ t('behavior.title') }}
             </h1>
             <p class="vc-panel-desc">
               {{ t('behavior.pageDesc') }}
@@ -581,35 +569,7 @@ onBeforeUnmount(() => {
           </div>
 
           <div class="vc-card">
-            <div class="vc-preview">
-              <div class="vc-preview__bar">
-                <span class="vc-preview__label">
-                  <AppIcon name="monitor" :size="15" />
-                  {{ t('feedback.previewTitle') }}
-                </span>
-                <span class="vc-preview__meta">{{ previewMeta }}</span>
-              </div>
-              <div class="vc-preview__stage">
-                <div
-                  class="vc-preview__toast"
-                  :class="{ 'vc-preview__toast--off': !settings.feedback.toastEnabled }"
-                >
-                  <kbd class="vc-preview__key">{{ previewKey }}</kbd>
-                  <span class="vc-preview__text">{{ previewText }}</span>
-                  <span class="vc-preview__progress" aria-hidden="true" />
-                </div>
-                <div
-                  class="vc-preview__outline"
-                  :style="{
-                    borderColor: settings.feedback.outlineColor,
-                    opacity: settings.feedback.outlineEnabled ? 1 : 0,
-                  }"
-                  aria-hidden="true"
-                />
-              </div>
-            </div>
-
-            <div class="vc-preview-head">
+            <div class="vc-card__head">
               <h2 class="vc-card__title">
                 {{ t('feedback.title') }}
               </h2>
@@ -836,7 +796,7 @@ onBeforeUnmount(() => {
         <section v-else-if="activeSection === 'sites'" class="vc-section">
           <header class="vc-page-head">
             <h1 class="vc-panel-title">
-              <span class="vc-marked">{{ t('sites.title') }}</span>
+              {{ t('sites.title') }}
             </h1>
             <p class="vc-panel-desc">
               {{ t('sites.desc') }}
@@ -937,7 +897,7 @@ onBeforeUnmount(() => {
         <section v-else-if="activeSection === 'about'" class="vc-section">
           <header class="vc-page-head">
             <h1 class="vc-panel-title">
-              <span class="vc-marked">{{ t('about.title') }}</span>
+              {{ t('about.title') }}
             </h1>
             <p class="vc-panel-desc">
               {{ t('about.description') }}

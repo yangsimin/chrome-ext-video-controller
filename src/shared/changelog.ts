@@ -11,6 +11,26 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '0.6.0',
+    date: '2026-12-25',
+    titleZh: '界面视觉收敛',
+    titleEn: 'Quieter interface',
+    notesZh: [
+      '界面改为简洁的中性风格：系统字体、浅灰背景、白色卡片与单一蓝色强调色',
+      '蓝色只用于可操作、选中、聚焦与进行中状态；重新整理 Popup 的信息层级',
+      'Options 将快捷键分组整合为一张双列卡片，行为、反馈与站点规则改为清晰的行式设置',
+      '页面内悬浮入口改为圆形按钮加数量角标；视频列表、Toast 与快捷键面板统一为深色样式',
+      '更新应用图标；全部功能、快捷键与配置保持兼容',
+    ],
+    notesEn: [
+      'Interface moved to a quiet neutral style: system fonts, light grey ground, white cards and a single blue accent',
+      'Blue now marks actions, selection, focus and progress only; popup hierarchy was reorganized',
+      'Options consolidates shortcut groups into one two-column card and presents behavior, feedback and site rules as plain rows',
+      'In-page dock is a round button with a count badge; source list, toast and shortcut sheet share a dark style',
+      'Refreshed app icon; all features, shortcuts and settings remain compatible',
+    ],
+  },
+  {
     version: '0.5.0',
     date: '2026-12-25',
     titleZh: '界面与交互重构：Slate & Marker',

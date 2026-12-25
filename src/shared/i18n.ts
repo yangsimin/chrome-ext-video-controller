@@ -131,7 +131,7 @@ const zh = {
   'hud.paused': '快捷键已暂停',
   'hud.dragHint': '拖动可移动悬浮入口',
   'hud.loop': '循环',
-  'hud.listTitle': '视频源',
+  'hud.listTitle': '视频',
 
   'popup.statusTitle': '当前页面',
   'popup.unsupportedPage': '当前页面不支持扩展控制',
@@ -151,7 +151,6 @@ const zh = {
   'popup.selectedMeta': '当前控制：视频 {index} / {total}',
   'popup.emptyHint': '开始播放视频或刷新页面后会自动检测。',
   'popup.quickTitle': '常用快捷键',
-  'popup.quickMore': '按 {key} 或点上方按钮查看全部快捷键。',
 
   'onboarding.welcomeTitle': '欢迎使用 Video Controller',
   'onboarding.welcomeBody': '按 {key} 或点击“快捷键速查”可随时查看全部快捷键。',
@@ -196,7 +195,6 @@ const zh = {
   'behavior.remember': '按站点记住播放偏好',
   'behavior.rememberDesc': '记住每个站点最近设置的倍速、音量与静音状态，新视频自动恢复；关闭后不再应用与写入。',
   'feedback.title': '反馈与外观',
-  'feedback.previewTitle': 'HUD 预览',
   'feedback.toast': '操作 Toast 提示',
   'feedback.toastDuration': 'Toast 展示时长',
   'feedback.toastPosition': 'Toast 位置',
@@ -393,7 +391,7 @@ const en: Record<MessageKey, string> = {
   'hud.paused': 'Shortcuts paused',
   'hud.dragHint': 'Drag to move the floating button',
   'hud.loop': 'Loop',
-  'hud.listTitle': 'Sources',
+  'hud.listTitle': 'Videos',
 
   'popup.statusTitle': 'Current page',
   'popup.unsupportedPage': 'This page is not supported',
@@ -413,7 +411,6 @@ const en: Record<MessageKey, string> = {
   'popup.selectedMeta': 'Now controlling: video {index} of {total}',
   'popup.emptyHint': 'Detection starts automatically once a video plays or the page reloads.',
   'popup.quickTitle': 'Essential shortcuts',
-  'popup.quickMore': 'Press {key} or use the button above to see every shortcut.',
 
   'onboarding.welcomeTitle': 'Welcome to Video Controller',
   'onboarding.welcomeBody': 'Press {key} or click “Shortcuts” to view all keyboard shortcuts at any time.',
@@ -458,7 +455,6 @@ const en: Record<MessageKey, string> = {
   'behavior.remember': 'Remember playback preferences per site',
   'behavior.rememberDesc': 'Remember playback rate, volume and mute state for each site and apply them to new videos. Turning it off stops applying and saving preferences.',
   'feedback.title': 'Feedback & Appearance',
-  'feedback.previewTitle': 'HUD preview',
   'feedback.toast': 'Operation toast',
   'feedback.toastDuration': 'Toast duration',
   'feedback.toastPosition': 'Toast position',

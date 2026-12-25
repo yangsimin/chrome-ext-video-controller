@@ -1,7 +1,7 @@
 {
   "name": "video-controller",
   "displayName": "Video Controller",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "private": true,
   "packageManager": "pnpm@9.8.0",
   "description": "通过键盘快捷键控制网页视频：播放、进度、倍速、音量、全屏、画中画、循环、字幕、截图与自定义键位",

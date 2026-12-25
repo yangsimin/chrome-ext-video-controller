@@ -1074,9 +1074,7 @@ else
             :value="index"
             :aria-label="t('hud.videoItem', { index: index + 1 })"
           >
-          <span class="vc-video-list__index">{{ String(index + 1).padStart(2, '0') }}</span>
           <span class="vc-video-list__name">{{ t('hud.videoItem', { index: index + 1 }) }}</span>
-          <span class="vc-video-list__tally" aria-hidden="true" />
         </label>
       </li>
     </ul>
@@ -1091,12 +1089,11 @@ else
         @pointerdown="onDockPointerDown"
         @click="onDockClick"
       >
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <rect x="3" y="4.5" width="18" height="12.5" rx="2.5" />
-          <path d="M8.5 20h7M12 17v3" />
-          <path d="M10.2 8.4v4.2l3.8-2.1z" fill="currentColor" stroke="none" />
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="3" y="5" width="18" height="13" rx="2.5" />
+          <path d="M8.5 21h7M12 18v3" />
+          <path d="M10.2 8.4v4.2l4.2-2.1z" fill="currentColor" stroke="none" />
         </svg>
-        <span class="vc-dock__tally" aria-hidden="true" />
         <span v-if="videoElements.length > 1" class="vc-dock__count">{{ videoElements.length }}</span>
       </button>
     </div>

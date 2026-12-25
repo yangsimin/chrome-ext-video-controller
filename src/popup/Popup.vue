@@ -109,10 +109,6 @@ const welcomeBody = computed(() => t('onboarding.welcomeBody', {
   key: formatKeyToken(settings.value.shortcuts.help, locale.value),
 }))
 
-const quickMoreText = computed(() => t('popup.quickMore', {
-  key: formatKeyToken(settings.value.shortcuts.help, locale.value),
-}))
-
 const helpTokenLabel = computed(() => formatKeyToken(settings.value.shortcuts.help, locale.value))
 
 const updateNotes = computed(() => {
@@ -281,7 +277,7 @@ onMounted(async () => {
       <div class="vc-note__body">
         <template v-if="bannerMode === 'welcome'">
           <p class="vc-note__title">
-            <span class="vc-note__mark">{{ t('onboarding.welcomeTitle') }}</span>
+            {{ t('onboarding.welcomeTitle') }}
           </p>
           <p class="vc-note__text">
             {{ welcomeBody }}
@@ -289,7 +285,7 @@ onMounted(async () => {
         </template>
         <template v-else>
           <p class="vc-note__title">
-            <span class="vc-note__mark">{{ t('onboarding.updateTitle', { version: APP_VERSION }) }}</span>
+            {{ t('onboarding.updateTitle', { version: APP_VERSION }) }}
           </p>
           <ul class="vc-note__list">
             <li v-for="note in updateNotes" :key="note">
@@ -372,7 +368,6 @@ onMounted(async () => {
           <h2 class="vc-quick__title">
             {{ t('popup.quickTitle') }}
           </h2>
-          <span class="vc-quick__count">{{ String(quickActions.length).padStart(2, '0') }}</span>
         </div>
         <ul class="vc-quick-list">
           <li v-for="item in quickActions" :key="item.id" class="vc-quick-item">
@@ -380,9 +375,6 @@ onMounted(async () => {
             <KeyCap :token="item.token" />
           </li>
         </ul>
-        <p class="vc-quick__foot">
-          {{ quickMoreText }}
-        </p>
       </section>
 
       <p v-if="feedback" class="vc-alert vc-alert--success" role="status">
@@ -392,7 +384,6 @@ onMounted(async () => {
 
     <footer class="vc-popup__footer">
       <span>{{ t('popup.footer') }}</span>
-      <span class="vc-popup__footer-ver">v{{ APP_VERSION }}</span>
     </footer>
   </main>
 </template>
