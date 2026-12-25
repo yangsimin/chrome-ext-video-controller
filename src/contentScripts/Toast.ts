@@ -1,3 +1,7 @@
+import { watch } from 'vue'
+import type { LocalizedMessage } from '~/shared/i18n'
+import { locale, messageText } from '~/shared/i18n'
+
 export interface ToastShowOptions {
   key?: string
   duration?: number
@@ -16,6 +20,8 @@ export class Toast {
   private container: HTMLElement
   private timer: ReturnType<typeof setTimeout> | undefined
   private transitionTimer: ReturnType<typeof setTimeout> | undefined
+  private message: string | LocalizedMessage | null = null
+  private stopLocaleWatch: (() => void) | undefined
 
   constructor(container: HTMLElement = document.documentElement) {
     this.container = container
@@ -40,7 +46,7 @@ export class Toast {
     this.divEl.append(this.keyEl, this.textEl, this.progressEl)
   }
 
-  show(text = '', options: ToastShowOptions = {}) {
+  show(text: string | LocalizedMessage = '', options: ToastShowOptions = {}) {
     clearTimeout(this.timer)
     clearTimeout(this.transitionTimer)
     this.timer = undefined
@@ -53,7 +59,12 @@ export class Toast {
 
     const duration = options.duration ?? 1000
 
-    this.textEl.textContent = text
+    this.message = text
+    this.updateText()
+    this.stopLocaleWatch?.()
+    this.stopLocaleWatch = typeof text === 'string'
+      ? undefined
+      : watch(locale, () => this.updateText())
     if (options.key) {
       this.keyEl.textContent = options.key
       this.keyEl.hidden = false
@@ -85,7 +96,15 @@ export class Toast {
     this.progressEl.style.animationDuration = `${duration}ms`
   }
 
+  private updateText() {
+    this.textEl.textContent = typeof this.message === 'string'
+      ? this.message
+      : messageText(this.message)
+  }
+
   private _hide() {
+    this.stopLocaleWatch?.()
+    this.stopLocaleWatch = undefined
     if (!this.divEl.isConnected)
       return
 

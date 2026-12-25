@@ -11,6 +11,26 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '0.8.0',
+    date: '2026-12-25',
+    titleZh: '完善中英文双语与实时切换',
+    titleEn: 'Complete bilingual support with live switching',
+    notesZh: [
+      '补全配置导入校验、错误提示、按钮与无障碍标签的双语文案；界面文本全部由词典提供',
+      '语言切换实时重译已显示的提示、错误、快捷键面板与 Toast，同时保持当前页面、输入与交互状态',
+      '扩展清单名称与描述接入 Chrome / Firefox _locales，按浏览器语言显示对应版本',
+      '统一空格键、全屏与快捷键入口等文案长度，避免英文截断与布局异常',
+      '补充双语词典完整性、占位符一致性与语言切换状态保持的自动化测试',
+    ],
+    notesEn: [
+      'Completed bilingual copy for config validation, errors, controls and accessibility labels; all visible strings now come from the dictionary',
+      'Switching language immediately retranslates active notices, errors, shortcut sheet and toasts while preserving page, input and interaction state',
+      'Manifest name and description now use Chrome / Firefox _locales and follow the browser language',
+      'Aligned labels for Space, fullscreen and the shortcut entry to avoid English truncation and layout issues',
+      'Added automated tests for dictionary parity, placeholder consistency and state preservation across language switches',
+    ],
+  },
+  {
     version: '0.7.1',
     date: '2026-12-25',
     titleZh: '统一设置中心间距与栅格对称',

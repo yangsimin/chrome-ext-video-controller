@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, ref } from 'vue'
+import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { useSettings } from '~/composables/useSettings'
 import ToggleSwitch from '~/components/ToggleSwitch.vue'
 import NumberStepper from '~/components/NumberStepper.vue'
@@ -11,8 +11,8 @@ import type { ActionId, KeymapPreset } from '~/shared/shortcuts'
 import type { SitePreference } from '~/shared/settings'
 import { normalizeSitePattern, validateSettingsImport } from '~/shared/settings'
 import { serializeSettings } from '~/shared/storage'
-import type { MessageKey } from '~/shared/i18n'
-import { locale, t } from '~/shared/i18n'
+import type { LocalizedMessage, MessageKey } from '~/shared/i18n'
+import { locale, messageText, t } from '~/shared/i18n'
 import { APP_VERSION, CHANGELOG } from '~/shared/changelog'
 
 type Section = 'shortcuts' | 'behavior' | 'sites' | 'about'
@@ -44,10 +44,15 @@ const shortcutColumns = computed(() => {
   return [groups.slice(0, 4), groups.slice(4)]
 })
 
-function actionLabel(action: ActionId) {
+function actionMessage(action: ActionId): LocalizedMessage {
   const definition = ACTION_DEFINITIONS.find(item => item.id === action)
-  return definition ? t(definition.labelKey as MessageKey) : action
+  return definition ? { key: definition.labelKey as MessageKey } : { key: 'common.unknown' }
 }
+
+watch(locale, (value) => {
+  document.documentElement.lang = value
+  document.title = t('options.title')
+}, { immediate: true })
 
 function keyLabel(token: string) {
   return token ? formatKeyToken(token, locale.value) : t('shortcuts.empty')
@@ -55,12 +60,12 @@ function keyLabel(token: string) {
 
 /* ---------------- shortcuts ---------------- */
 
-const shortcutNotice = ref('')
+const shortcutNotice = ref<LocalizedMessage | null>(null)
 const prefixRecording = ref(false)
-const prefixError = ref('')
+const prefixError = ref<LocalizedMessage | null>(null)
 
 function applyPreset(preset: KeymapPreset) {
-  shortcutNotice.value = ''
+  shortcutNotice.value = null
   if (preset === 'custom') {
     settings.value.keymapPreset = 'custom'
     return
@@ -68,10 +73,10 @@ function applyPreset(preset: KeymapPreset) {
   const nextShortcuts = getPresetShortcuts(preset)
   if (settings.value.behavior.prefixMode
     && ACTION_IDS.some(id => nextShortcuts[id] === settings.value.behavior.prefixKey)) {
-    prefixError.value = t('shortcuts.prefixConflict')
+    prefixError.value = { key: 'shortcuts.prefixConflict' }
     return
   }
-  prefixError.value = ''
+  prefixError.value = null
   settings.value.keymapPreset = preset
   settings.value.shortcuts = nextShortcuts
 }
@@ -81,18 +86,18 @@ function resetAllShortcuts() {
 }
 
 function onShortcutChange(action: ActionId, token: string) {
-  shortcutNotice.value = ''
+  shortcutNotice.value = null
   settings.value.shortcuts[action] = token
   settings.value.keymapPreset = 'custom'
 }
 
 function resetShortcut(action: ActionId) {
-  shortcutNotice.value = ''
+  shortcutNotice.value = null
   const base = settings.value.keymapPreset === 'oneHand' ? ONE_HAND_SHORTCUTS : DEFAULT_SHORTCUTS
   const defaultToken = base[action]
   const conflict = findShortcutConflict(settings.value.shortcuts, action, defaultToken)
   if (conflict) {
-    shortcutNotice.value = t('shortcuts.conflict', { action: actionLabel(conflict) })
+    shortcutNotice.value = { key: 'shortcuts.conflict', params: { action: actionMessage(conflict) } }
     return
   }
   settings.value.shortcuts[action] = defaultToken
@@ -110,7 +115,7 @@ function startPrefixRecord() {
     stopPrefixRecord()
     return
   }
-  prefixError.value = ''
+  prefixError.value = null
   prefixRecording.value = true
   window.addEventListener('keydown', handlePrefixRecordKey, true)
 }
@@ -128,22 +133,22 @@ function handlePrefixRecordKey(event: KeyboardEvent) {
   if (!token)
     return
   if (!isValidShortcutToken(token)) {
-    prefixError.value = t('shortcuts.invalid')
+    prefixError.value = { key: 'shortcuts.invalid' }
     stopPrefixRecord()
     return
   }
   if (isReservedShortcut(token)) {
-    prefixError.value = t('shortcuts.prefixReserved')
+    prefixError.value = { key: 'shortcuts.prefixReserved' }
     stopPrefixRecord()
     return
   }
   if (ACTION_IDS.some(id => settings.value.shortcuts[id] === token)) {
-    prefixError.value = t('shortcuts.prefixConflict')
+    prefixError.value = { key: 'shortcuts.prefixConflict' }
     stopPrefixRecord()
     return
   }
   settings.value.behavior.prefixKey = token
-  prefixError.value = ''
+  prefixError.value = null
   stopPrefixRecord()
 }
 
@@ -151,11 +156,11 @@ function onPrefixModeChange(value: boolean) {
   if (value) {
     const conflict = ACTION_IDS.find(id => settings.value.shortcuts[id] === settings.value.behavior.prefixKey)
     if (conflict) {
-      prefixError.value = t('shortcuts.prefixConflict')
+      prefixError.value = { key: 'shortcuts.prefixConflict' }
       return
     }
   }
-  prefixError.value = ''
+  prefixError.value = null
   settings.value.behavior.prefixMode = value
 }
 
@@ -182,7 +187,7 @@ function resetHudPosition() {
 /* ---------------- site rules & preferences ---------------- */
 
 const newSite = ref('')
-const siteError = ref('')
+const siteError = ref<LocalizedMessage | null>(null)
 
 const siteEntries = computed(() => Object.entries(settings.value.sites)
   .sort(([a], [b]) => a.localeCompare(b)))
@@ -193,21 +198,21 @@ const prefEntries = computed(() => Object.entries(settings.value.sitePreferences
 function addSiteRule() {
   const pattern = normalizeSitePattern(newSite.value)
   if (!pattern) {
-    siteError.value = t('sites.invalid')
+    siteError.value = { key: 'sites.invalid' }
     return
   }
   if (settings.value.sites[pattern]) {
-    siteError.value = t('sites.exists')
+    siteError.value = { key: 'sites.exists' }
     return
   }
   settings.value.sites[pattern] = { disabled: true }
   newSite.value = ''
-  siteError.value = ''
+  siteError.value = null
 }
 
 function fillExampleSite() {
   newSite.value = '*.example.com'
-  siteError.value = ''
+  siteError.value = null
 }
 
 function updateSiteRule(pattern: string, disabled: boolean) {
@@ -241,7 +246,7 @@ function clearAllSitePreferences() {
 /* ---------------- config import / export ---------------- */
 
 const importInput = ref<HTMLInputElement | null>(null)
-const configMessage = ref('')
+const configMessage = ref<LocalizedMessage | null>(null)
 const configError = ref(false)
 
 function exportConfig() {
@@ -271,19 +276,20 @@ async function handleImportFile(event: Event) {
     const raw = JSON.parse(await file.text())
     const result = validateSettingsImport(raw)
     if (!result.valid) {
-      configMessage.value = t('about.importError', { detail: result.detail })
+      configMessage.value = { key: 'about.importError', params: { detail: result.detail } }
       configError.value = true
       return
     }
     settings.value = result.settings
     await saveImmediately()
-    configMessage.value = t('about.importSuccess')
+    configMessage.value = { key: 'about.importSuccess' }
     configError.value = false
   }
   catch (error) {
-    configMessage.value = t('about.importError', {
-      detail: error instanceof Error ? error.message : 'invalid JSON',
-    })
+    configMessage.value = {
+      key: 'about.importError',
+      params: { detail: error instanceof Error ? error.message : t('import.fieldInvalid', { field: 'JSON' }) },
+    }
     configError.value = true
   }
 }
@@ -293,9 +299,9 @@ const resetConfirming = ref(false)
 async function handleResetAll() {
   await resetAllSettings()
   resetConfirming.value = false
-  shortcutNotice.value = ''
-  prefixError.value = ''
-  configMessage.value = ''
+  shortcutNotice.value = null
+  prefixError.value = null
+  configMessage.value = null
 }
 
 const changelog = computed(() => CHANGELOG.map(entry => ({
@@ -367,7 +373,7 @@ onBeforeUnmount(() => {
           </header>
 
           <p v-if="shortcutNotice" class="vc-alert vc-alert--notice" role="alert">
-            {{ shortcutNotice }}
+            {{ messageText(shortcutNotice) }}
           </p>
 
           <div class="vc-card vc-shortcut-card">
@@ -424,7 +430,7 @@ onBeforeUnmount(() => {
               </div>
             </div>
             <p v-if="prefixError" class="vc-alert" role="alert">
-              {{ prefixError }}
+              {{ messageText(prefixError) }}
             </p>
 
             <div class="vc-shortcut-cols">
@@ -821,7 +827,7 @@ onBeforeUnmount(() => {
               </button>
             </div>
             <p v-if="siteError" class="vc-alert" role="alert">
-              {{ siteError }}
+              {{ messageText(siteError) }}
             </p>
             <div v-if="!siteEntries.length" class="vc-empty">
               <p class="vc-empty__text">
@@ -968,7 +974,7 @@ onBeforeUnmount(() => {
               role="status"
             >
               <AppIcon :name="configError ? 'info' : 'check'" :size="13" />
-              <span>{{ configMessage }}</span>
+              <span>{{ messageText(configMessage) }}</span>
             </p>
           </div>
 

@@ -1,7 +1,8 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { flushPromises, mount } from '@vue/test-utils'
 
 import App from '../views/App.vue'
+import { setLanguage } from '~/shared/i18n'
 
 const mocks = vi.hoisted(() => {
   const storageData: Record<string, unknown> = {}
@@ -44,8 +45,11 @@ describe('content App integration', () => {
     Object.defineProperty(navigator, 'language', { value: 'zh-CN', configurable: true })
     Object.keys(mocks.storageData).forEach(key => delete mocks.storageData[key])
     mocks.changeListeners.clear()
+    setLanguage('zh-CN')
     document.body.innerHTML = ''
   })
+
+  afterEach(() => setLanguage('zh-CN'))
 
   it('mounts HUD for a video, handles shortcuts and help overlay', async () => {
     const video = document.createElement('video')
@@ -68,9 +72,17 @@ describe('content App integration', () => {
     expect(overlay.querySelector('.vc-toast-key')?.textContent).toBe('x')
     expect(overlay.querySelector('.vc-toast-text')?.textContent).toBe('速度：0.80x')
 
+    const next = { schemaVersion: 1, feedback: { language: 'en' } }
+    mocks.storageData['video-controller:settings'] = next
+    mocks.changeListeners.forEach(listener => listener({ 'video-controller:settings': { newValue: next } }, 'local'))
+    await flushPromises()
+    expect(overlay.querySelector('.vc-toast-text')?.textContent).toBe('Speed: 0.80x')
+    expect(video.playbackRate).toBeCloseTo(0.8, 2)
+
     dispatchKey('?', { shiftKey: true })
     await flushPromises()
     expect(wrapper.find('.vc-help-backdrop').exists()).toBe(true)
+    expect(wrapper.find('.vc-help-panel').text()).toContain('Keyboard Shortcuts')
 
     dispatchKey('Escape')
     await flushPromises()

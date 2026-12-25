@@ -1,0 +1,8 @@
+{
+  "appName": {
+    "message": "Video Controller"
+  },
+  "appDesc": {
+    "message": "Control playback, seeking, speed, volume and fullscreen of web videos with keyboard shortcuts"
+  }
+}

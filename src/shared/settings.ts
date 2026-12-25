@@ -8,7 +8,8 @@ import {
   isReservedShortcut,
   isValidShortcutToken,
 } from './shortcuts'
-import type { LanguageSetting } from './i18n'
+import type { LanguageSetting, MessageKey } from './i18n'
+import { t } from './i18n'
 
 export const SETTINGS_SCHEMA_VERSION = 1
 export const SETTINGS_STORAGE_KEY = 'video-controller:settings'
@@ -326,25 +327,28 @@ export interface SettingsExportValidationFailure {
 }
 
 export function validateSettingsImport(raw: unknown): SettingsExportValidationSuccess | SettingsExportValidationFailure {
-  if (!isRecord(raw))
-    return { valid: false, detail: 'root must be an object' }
+  const fail = (key: MessageKey, params?: Record<string, string | number>): SettingsExportValidationFailure => ({
+    valid: false,
+    detail: t(key, params),
+  })
 
-  const fail = (detail: string): SettingsExportValidationFailure => ({ valid: false, detail })
+  if (!isRecord(raw))
+    return fail('import.rootObject')
 
   if (raw.schemaVersion !== undefined && (typeof raw.schemaVersion !== 'number' || !Number.isFinite(raw.schemaVersion)))
-    return fail('schemaVersion must be a number')
+    return fail('import.fieldNumber', { field: 'schemaVersion' })
   if (raw.enabled !== undefined && typeof raw.enabled !== 'boolean')
-    return fail('enabled must be boolean')
+    return fail('import.fieldBoolean', { field: 'enabled' })
   if (raw.keymapPreset !== undefined && !['standard', 'oneHand', 'custom'].includes(raw.keymapPreset as string))
-    return fail('keymapPreset is invalid')
+    return fail('import.fieldInvalid', { field: 'keymapPreset' })
 
   let mergedShortcuts: ShortcutMap | null = null
   if (raw.shortcuts !== undefined) {
     if (!isRecord(raw.shortcuts))
-      return fail('shortcuts must be an object')
+      return fail('import.fieldObject', { field: 'shortcuts' })
     for (const key of Object.keys(raw.shortcuts)) {
       if (!ACTION_IDS.includes(key as ActionId))
-        return fail(`shortcuts.${key} is unknown`)
+        return fail('import.unknownShortcut', { field: `shortcuts.${key}` })
     }
     mergedShortcuts = { ...DEFAULT_SHORTCUTS }
     for (const id of ACTION_IDS) {
@@ -352,9 +356,9 @@ export function validateSettingsImport(raw: unknown): SettingsExportValidationSu
       if (value === undefined)
         continue
       if (!isValidShortcutToken(value))
-        return fail(`shortcuts.${id} is not a valid key`)
+        return fail('import.invalidKey', { field: `shortcuts.${id}` })
       if (isReservedShortcut(value))
-        return fail(`shortcuts.${id} uses a browser-reserved key`)
+        return fail('import.reservedKey', { field: `shortcuts.${id}` })
       mergedShortcuts[id] = value
     }
     const seenTokens = new Map<string, ActionId>()
@@ -362,14 +366,14 @@ export function validateSettingsImport(raw: unknown): SettingsExportValidationSu
       const token = mergedShortcuts[id]
       const conflict = seenTokens.get(token)
       if (conflict)
-        return fail(`shortcuts.${id} duplicates shortcuts.${conflict}`)
+        return fail('import.duplicateShortcut', { field: `shortcuts.${id}`, other: `shortcuts.${conflict}` })
       seenTokens.set(token, id)
     }
   }
 
   if (raw.behavior !== undefined) {
     if (!isRecord(raw.behavior))
-      return fail('behavior must be an object')
+      return fail('import.fieldObject', { field: 'behavior' })
     const b = raw.behavior
     const numericFields: Array<[string, number, number]> = [
       ['seekStep', 1, 120],
@@ -379,80 +383,80 @@ export function validateSettingsImport(raw: unknown): SettingsExportValidationSu
     for (const [field, min, max] of numericFields) {
       const value = b[field]
       if (value !== undefined && (typeof value !== 'number' || !Number.isFinite(value) || value < min || value > max))
-        return fail(`behavior.${field} must be between ${min} and ${max}`)
+        return fail('import.numberRange', { field: `behavior.${field}`, min, max })
     }
-    if (b.rememberSitePreferences !== undefined && typeof b.rememberSitePreferences !== 'boolean')
-      return fail('behavior.rememberSitePreferences must be boolean')
-    if (b.prefixMode !== undefined && typeof b.prefixMode !== 'boolean')
-      return fail('behavior.prefixMode must be boolean')
+    for (const field of ['rememberSitePreferences', 'prefixMode']) {
+      if (b[field] !== undefined && typeof b[field] !== 'boolean')
+        return fail('import.fieldBoolean', { field: `behavior.${field}` })
+    }
     if (b.prefixKey !== undefined) {
       if (!isValidShortcutToken(b.prefixKey))
-        return fail('behavior.prefixKey is not a valid key')
+        return fail('import.invalidKey', { field: 'behavior.prefixKey' })
       if (isReservedShortcut(b.prefixKey))
-        return fail('behavior.prefixKey uses a browser-reserved key')
+        return fail('import.reservedKey', { field: 'behavior.prefixKey' })
     }
   }
 
   if (raw.feedback !== undefined) {
     if (!isRecord(raw.feedback))
-      return fail('feedback must be an object')
+      return fail('import.fieldObject', { field: 'feedback' })
     const f = raw.feedback
-    if (f.toastEnabled !== undefined && typeof f.toastEnabled !== 'boolean')
-      return fail('feedback.toastEnabled must be boolean')
+    for (const field of ['toastEnabled', 'outlineEnabled']) {
+      if (f[field] !== undefined && typeof f[field] !== 'boolean')
+        return fail('import.fieldBoolean', { field: `feedback.${field}` })
+    }
     if (f.toastDuration !== undefined && (typeof f.toastDuration !== 'number' || !Number.isFinite(f.toastDuration) || f.toastDuration < 300 || f.toastDuration > 10000))
-      return fail('feedback.toastDuration must be between 300 and 10000')
+      return fail('import.numberRange', { field: 'feedback.toastDuration', min: 300, max: 10000 })
     if (f.toastPosition !== undefined && f.toastPosition !== 'top-center' && f.toastPosition !== 'bottom-right')
-      return fail('feedback.toastPosition is invalid')
-    if (f.outlineEnabled !== undefined && typeof f.outlineEnabled !== 'boolean')
-      return fail('feedback.outlineEnabled must be boolean')
+      return fail('import.fieldInvalid', { field: 'feedback.toastPosition' })
     for (const colorField of ['outlineColor', 'subtitleColor', 'subtitleBackground']) {
       if (f[colorField] !== undefined && !(typeof f[colorField] === 'string' && /^#[0-9a-fA-F]{6}$/.test(f[colorField] as string)))
-        return fail(`feedback.${colorField} must be a hex color`)
+        return fail('import.hexColor', { field: `feedback.${colorField}` })
     }
     if (f.theme !== undefined && f.theme !== 'dark' && f.theme !== 'light')
-      return fail('feedback.theme is invalid')
+      return fail('import.fieldInvalid', { field: 'feedback.theme' })
     if (f.language !== undefined && !['auto', 'zh-CN', 'en'].includes(f.language as string))
-      return fail('feedback.language is invalid')
+      return fail('import.fieldInvalid', { field: 'feedback.language' })
     const hudPositionValue = f.hudPosition
     if (hudPositionValue !== undefined && hudPositionValue !== null) {
       if (!isRecord(hudPositionValue) || typeof hudPositionValue.right !== 'number' || typeof hudPositionValue.bottom !== 'number')
-        return fail('feedback.hudPosition is invalid')
+        return fail('import.fieldInvalid', { field: 'feedback.hudPosition' })
     }
     if (f.subtitleFontSize !== undefined && (typeof f.subtitleFontSize !== 'number' || f.subtitleFontSize < 12 || f.subtitleFontSize > 96))
-      return fail('feedback.subtitleFontSize must be between 12 and 96')
+      return fail('import.numberRange', { field: 'feedback.subtitleFontSize', min: 12, max: 96 })
     if (f.subtitleBackgroundOpacity !== undefined && (typeof f.subtitleBackgroundOpacity !== 'number' || f.subtitleBackgroundOpacity < 0 || f.subtitleBackgroundOpacity > 1))
-      return fail('feedback.subtitleBackgroundOpacity must be between 0 and 1')
+      return fail('import.numberRange', { field: 'feedback.subtitleBackgroundOpacity', min: 0, max: 1 })
   }
 
   if (raw.sites !== undefined) {
     if (!isRecord(raw.sites))
-      return fail('sites must be an object')
+      return fail('import.fieldObject', { field: 'sites' })
     for (const [pattern, value] of Object.entries(raw.sites)) {
       if (!normalizeSitePattern(pattern))
-        return fail(`sites.${pattern} is not a valid domain`)
+        return fail('import.invalidDomain', { field: `sites.${pattern}` })
       if (!isRecord(value) || typeof value.disabled !== 'boolean')
-        return fail(`sites.${pattern}.disabled must be boolean`)
+        return fail('import.fieldBoolean', { field: `sites.${pattern}.disabled` })
     }
   }
 
   if (raw.sitePreferences !== undefined) {
     if (!isRecord(raw.sitePreferences))
-      return fail('sitePreferences must be an object')
+      return fail('import.fieldObject', { field: 'sitePreferences' })
     for (const [host, value] of Object.entries(raw.sitePreferences)) {
       if (!normalizeSitePattern(host) || host.startsWith('*.'))
-        return fail(`sitePreferences.${host} is not a valid hostname`)
+        return fail('import.invalidHostname', { field: `sitePreferences.${host}` })
       if (!isRecord(value))
-        return fail(`sitePreferences.${host} must be an object`)
+        return fail('import.fieldObject', { field: `sitePreferences.${host}` })
     }
   }
 
   if (raw.onboarding !== undefined) {
     if (!isRecord(raw.onboarding))
-      return fail('onboarding must be an object')
+      return fail('import.fieldObject', { field: 'onboarding' })
     if (raw.onboarding.dismissed !== undefined && typeof raw.onboarding.dismissed !== 'boolean')
-      return fail('onboarding.dismissed must be boolean')
+      return fail('import.fieldBoolean', { field: 'onboarding.dismissed' })
     if (raw.onboarding.lastSeenVersion !== undefined && typeof raw.onboarding.lastSeenVersion !== 'string')
-      return fail('onboarding.lastSeenVersion must be string')
+      return fail('import.fieldString', { field: 'onboarding.lastSeenVersion' })
   }
 
   const candidate = normalizeSettings({
@@ -467,7 +471,7 @@ export function validateSettingsImport(raw: unknown): SettingsExportValidationSu
   if (candidate.behavior.prefixMode) {
     const conflicting = ACTION_IDS.find(id => candidate.shortcuts[id] === candidate.behavior.prefixKey)
     if (conflicting)
-      return fail(`behavior.prefixKey conflicts with shortcuts.${conflicting}`)
+      return fail('import.prefixConflict', { prefix: 'behavior.prefixKey', action: `shortcuts.${conflicting}` })
   }
 
   return { valid: true, settings: candidate }

@@ -1,0 +1,8 @@
+{
+  "appName": {
+    "message": "Video Controller"
+  },
+  "appDesc": {
+    "message": "通过键盘快捷键控制网页视频的播放、进度、倍速、音量与全屏"
+  }
+}

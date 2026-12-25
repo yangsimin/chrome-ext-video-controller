@@ -1,6 +1,7 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { flushPromises, mount } from '@vue/test-utils'
 
+import { setLanguage } from '../shared/i18n'
 import Popup from '../popup/Popup.vue'
 import Options from '../options/Options.vue'
 
@@ -62,7 +63,14 @@ describe('extension pages smoke', () => {
     Object.defineProperty(navigator, 'language', { value: 'zh-CN', configurable: true })
     Object.keys(mocks.storageData).forEach(key => delete mocks.storageData[key])
     mocks.changedListeners.clear()
+    setLanguage('zh-CN')
     vi.clearAllMocks()
+  })
+
+  afterEach(() => {
+    setLanguage('zh-CN')
+    document.title = ''
+    document.documentElement.lang = ''
   })
 
   it('renders popup status, site switch and onboarding', async () => {
@@ -101,6 +109,51 @@ describe('extension pages smoke', () => {
     expect(wrapper.text()).toContain('还没有禁用规则')
     await navButtons[3].trigger('click')
     expect(wrapper.text()).toContain('配置导入导出')
+    wrapper.unmount()
+  })
+
+  it('keeps options state and retranslates active messages when language changes', async () => {
+    const wrapper = mount(Options)
+    await flushPromises()
+
+    await wrapper.findAll('.vc-nav-item')[2].trigger('click')
+    const input = wrapper.find('.vc-site-add .vc-input')
+    await input.setValue('bad host!')
+    await wrapper.find('.vc-site-add .vc-btn--primary').trigger('click')
+    expect(wrapper.text()).toContain('域名格式不正确')
+
+    const current = (mocks.storageData['video-controller:settings'] as Record<string, unknown> | undefined) ?? {}
+    const next = {
+      ...current,
+      feedback: { ...(current.feedback as Record<string, unknown>), language: 'en' },
+    }
+    mocks.storageData['video-controller:settings'] = next
+    mocks.changedListeners.forEach(listener => listener({ 'video-controller:settings': { newValue: next } }, 'local'))
+    await flushPromises()
+
+    expect(wrapper.text()).toContain('Site Rules')
+    expect(wrapper.text()).toContain('Add disabled site')
+    expect(wrapper.text()).toContain('Invalid domain format')
+    expect((wrapper.find('.vc-site-add .vc-input').element as HTMLInputElement).value).toBe('bad host!')
+    expect(document.documentElement.lang).toBe('en')
+    expect(document.title).toBe('Settings')
+    wrapper.unmount()
+  })
+
+  it('renders popup in English when language is set to en', async () => {
+    mocks.storageData['video-controller:settings'] = {
+      schemaVersion: 1,
+      onboarding: { dismissed: true, lastSeenVersion: '0.7.1' },
+      feedback: { language: 'en' },
+    }
+    const wrapper = mount(Popup)
+    await flushPromises()
+
+    expect(wrapper.text()).toContain('2 controllable videos found')
+    expect(wrapper.text()).toContain('Essential shortcuts')
+    expect(wrapper.text()).toContain('Fullscreen')
+    expect(document.documentElement.lang).toBe('en')
+    expect(document.title).toBe('Video Controller')
     wrapper.unmount()
   })
 })

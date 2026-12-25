@@ -12,9 +12,10 @@ export async function getManifest() {
     browser_specific_settings?: { gecko: { id: string; strict_min_version: string } }
   } = {
     manifest_version: 3,
-    name: pkg.displayName || pkg.name,
+    name: '__MSG_appName__',
     version: pkg.version,
-    description: pkg.description,
+    description: '__MSG_appDesc__',
+    default_locale: 'zh_CN',
     action: {
       default_icon: {
         16: './assets/icon-16.png',

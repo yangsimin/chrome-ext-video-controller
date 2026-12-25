@@ -1,3 +1,6 @@
+import type { Locale } from './i18n'
+import { locale as currentLocale, translate } from './i18n'
+
 export type KeymapPreset = 'standard' | 'oneHand' | 'custom'
 
 export const ACTION_IDS = [
@@ -261,7 +264,7 @@ export function isValidShortcutToken(token: unknown): token is string {
   return true
 }
 
-export function formatKeyToken(token: string, locale = 'zh-CN'): string {
+export function formatKeyToken(token: string, locale: Locale = currentLocale.value): string {
   if (!token)
     return '—'
 
@@ -285,7 +288,7 @@ export function formatKeyToken(token: string, locale = 'zh-CN'): string {
     }
   }
   else if (base === 'Space') {
-    displayKey = locale === 'zh-CN' ? '空格' : 'Space'
+    displayKey = translate('key.space', locale)
   }
   else {
     displayKey = NAMED_KEY_DISPLAY[base] ?? base
@@ -293,7 +296,7 @@ export function formatKeyToken(token: string, locale = 'zh-CN'): string {
 
   const modifierLabels: Record<string, string> = {
     ctrl: 'Ctrl',
-    alt: locale === 'zh-CN' ? 'Alt' : 'Alt',
+    alt: 'Alt',
     shift: 'Shift',
     meta: 'Cmd',
   }

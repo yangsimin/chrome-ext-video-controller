@@ -16,6 +16,7 @@ import { createDefaultSettings, isSiteDisabled } from '~/shared/settings'
 import { loadSettings, mutateSettings, subscribeSettings } from '~/shared/storage'
 import type { ActionId } from '~/shared/shortcuts'
 import { formatKeyToken, getKeyToken } from '~/shared/shortcuts'
+import type { LocalizedMessage } from '~/shared/i18n'
 import { locale, setLanguage, t } from '~/shared/i18n'
 
 const TAG = 'video-controller'
@@ -366,7 +367,7 @@ function armPrefix(currentSettings: Settings) {
     prefixTimer = undefined
   }, PREFIX_TIMEOUT)
   showToast(
-    t('toast.prefixArmed'),
+    { key: 'toast.prefixArmed' },
     formatKeyToken(currentSettings.behavior.prefixKey, locale.value),
   )
 }
@@ -383,7 +384,7 @@ function clearPrefixTimer() {
   }
 }
 
-function showToast(text: string, key?: string) {
+function showToast(text: string | LocalizedMessage, key?: string) {
   if (!toast)
     return
   const feedback = settings.value.feedback
@@ -404,8 +405,8 @@ function runAction(action: ActionId, token: string) {
     video: currentVideo as HTMLVideoElement,
     settings: settings.value,
     toast,
-    notify: (text: string) => {
-      showToast(text, formatKeyToken(token, locale.value))
+    notify: (message) => {
+      showToast(message, formatKeyToken(token, locale.value))
     },
     getVideos: () => videoElements.value,
     selectedIndex: videoSelectedIndex.value,
@@ -1051,7 +1052,7 @@ else
           class="vc-video-list__help"
           @click.stop="openHelp"
         >
-          {{ t('help.title') }}
+          {{ t('help.short') }}
           <kbd>{{ formatKeyToken(settings.shortcuts.help, locale) }}</kbd>
         </button>
       </li>

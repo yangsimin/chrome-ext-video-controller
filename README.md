@@ -2,7 +2,7 @@
 
 > 任意网页视频的通用键盘控制器 —— 把视频网站式的快捷键体验带到所有网页的 HTML5 `<video>` 上。
 
-- **当前版本**：v0.7.1
+- **当前版本**：v0.8.0
 - **形态**：Chrome / Edge / Firefox Manifest V3 浏览器扩展
 - **技术栈**：Vue 3 + Vite + TypeScript + UnoCSS
 - **设计原则**：本地优先、无网络请求、最小权限（仅 `storage`）、不修改站点页面结构、界面退到任务后面
@@ -64,7 +64,7 @@ pnpm pack:zip       # 打包 extension.zip（需先进生产构建）
 
 ## 配套文档与发布
 
-- [CHANGELOG.md](CHANGELOG.md)：v0.1.0 → v0.7.1 版本变更日志，Options 关于页同步展示
+- [CHANGELOG.md](CHANGELOG.md)：v0.1.0 → v0.8.0 版本变更日志，Options 关于页同步展示
 - [docs/PRIVACY.md](docs/PRIVACY.md)：隐私政策、本地数据清单与权限理由
 - [docs/STORE_LISTING.md](docs/STORE_LISTING.md)：商店名称/描述、权限说明、上架检查清单
 - [docs/REGRESSION.md](docs/REGRESSION.md)：自动化回归覆盖、代表站点人工验证清单、已知限制

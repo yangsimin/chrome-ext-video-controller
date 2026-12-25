@@ -1,9 +1,13 @@
 import type { ActionId } from '~/shared/shortcuts'
 import type { Settings } from '~/shared/settings'
-import { t } from '~/shared/i18n'
+import type { LocalizedMessage, MessageKey } from '~/shared/i18n'
+
+function msg(key: MessageKey, params?: Record<string, string | number>): LocalizedMessage {
+  return { key, params }
+}
 
 export interface ToastLike {
-  show: (text: string, options?: { key?: string; duration?: number; enabled?: boolean }) => void
+  show: (text: string | LocalizedMessage, options?: { key?: string; duration?: number; enabled?: boolean }) => void
 }
 
 export type FullscreenResult = 'entered' | 'exited' | 'unsupported'
@@ -12,7 +16,7 @@ export interface ActionRuntime {
   video: HTMLVideoElement
   settings: Settings
   toast: ToastLike
-  notify: (text: string) => void
+  notify: (message: LocalizedMessage | string) => void
   getVideos: () => HTMLVideoElement[]
   selectedIndex: number
   selectIndex: (index: number) => void
@@ -154,7 +158,7 @@ async function copyText(text: string): Promise<boolean> {
 
 function saveScreenshot(video: HTMLVideoElement, runtime: ActionRuntime) {
   if (!video.videoWidth || !video.videoHeight) {
-    runtime.notify(t('toast.screenshotEmpty'))
+    runtime.notify(msg('toast.screenshotEmpty'))
     return
   }
   try {
@@ -163,13 +167,13 @@ function saveScreenshot(video: HTMLVideoElement, runtime: ActionRuntime) {
     canvas.height = video.videoHeight
     const ctx = canvas.getContext('2d')
     if (!ctx) {
-      runtime.notify(t('toast.screenshotFail'))
+      runtime.notify(msg('toast.screenshotFail'))
       return
     }
     ctx.drawImage(video, 0, 0, canvas.width, canvas.height)
     canvas.toBlob((blob) => {
       if (!blob) {
-        runtime.notify(t('toast.screenshotFail'))
+        runtime.notify(msg('toast.screenshotFail'))
         return
       }
       const url = URL.createObjectURL(blob)
@@ -181,18 +185,18 @@ function saveScreenshot(video: HTMLVideoElement, runtime: ActionRuntime) {
       link.click()
       link.remove()
       setTimeout(() => URL.revokeObjectURL(url), 1000)
-      runtime.notify(t('toast.screenshotOk'))
+      runtime.notify(msg('toast.screenshotOk'))
     }, 'image/png')
   }
   catch {
-    runtime.notify(t('toast.screenshotFail'))
+    runtime.notify(msg('toast.screenshotFail'))
   }
 }
 
 function toggleSubtitles(video: HTMLVideoElement, runtime: ActionRuntime) {
   const tracks = video.textTracks
   if (!tracks || tracks.length === 0) {
-    runtime.notify(t('toast.subtitleNone'))
+    runtime.notify(msg('toast.subtitleNone'))
     return
   }
   let showing = -1
@@ -205,22 +209,22 @@ function toggleSubtitles(video: HTMLVideoElement, runtime: ActionRuntime) {
   if (showing >= 0) {
     for (let i = 0; i < tracks.length; i++)
       tracks[i].mode = 'disabled'
-    runtime.notify(t('toast.subtitleOff'))
+    runtime.notify(msg('toast.subtitleOff'))
     return
   }
   tracks[0].mode = 'showing'
-  runtime.notify(t('toast.subtitleOn'))
+  runtime.notify(msg('toast.subtitleOn'))
 }
 
 function cycleAudioTrack(video: HTMLVideoElement, runtime: ActionRuntime) {
   const media = video as VideoWithAudioTracks
   const tracks = media.audioTracks
   if (!tracks) {
-    runtime.notify(t('toast.audioUnsupported'))
+    runtime.notify(msg('toast.audioUnsupported'))
     return
   }
   if (tracks.length <= 1) {
-    runtime.notify(t('toast.audioSingle'))
+    runtime.notify(msg('toast.audioSingle'))
     return
   }
   let current = 0
@@ -233,7 +237,7 @@ function cycleAudioTrack(video: HTMLVideoElement, runtime: ActionRuntime) {
   const next = (current + 1) % tracks.length
   for (let i = 0; i < tracks.length; i++)
     tracks[i].enabled = i === next
-  runtime.notify(t('toast.audioSwitched', { index: next + 1, total: tracks.length }))
+  runtime.notify(msg('toast.audioSwitched', { index: next + 1, total: tracks.length }))
 }
 
 function togglePictureInPicture(video: HTMLVideoElement, runtime: ActionRuntime) {
@@ -241,18 +245,18 @@ function togglePictureInPicture(video: HTMLVideoElement, runtime: ActionRuntime)
     try {
       if (document.pictureInPictureElement === video) {
         await document.exitPictureInPicture()
-        runtime.notify(t('toast.pipExit'))
+        runtime.notify(msg('toast.pipExit'))
         return
       }
       if (document.pictureInPictureEnabled === false || typeof video.requestPictureInPicture !== 'function') {
-        runtime.notify(t('toast.pipUnsupported'))
+        runtime.notify(msg('toast.pipUnsupported'))
         return
       }
       await video.requestPictureInPicture()
-      runtime.notify(t('toast.pipEnter'))
+      runtime.notify(msg('toast.pipEnter'))
     }
     catch {
-      runtime.notify(t('toast.pipFailed'))
+      runtime.notify(msg('toast.pipFailed'))
     }
   }
   void run()
@@ -267,15 +271,15 @@ export async function executeAction(action: ActionId, runtime: ActionRuntime): P
       if (video.paused) {
         try {
           await video.play()
-          runtime.notify(t('toast.play'))
+          runtime.notify(msg('toast.play'))
         }
         catch {
-          runtime.notify(t('toast.playFailed'))
+          runtime.notify(msg('toast.playFailed'))
         }
       }
       else {
         video.pause()
-        runtime.notify(t('toast.pause'))
+        runtime.notify(msg('toast.pause'))
       }
       return
     }
@@ -283,14 +287,14 @@ export async function executeAction(action: ActionId, runtime: ActionRuntime): P
       try {
         const result = await runtime.toggleFullscreen(video)
         if (result === 'entered')
-          runtime.notify(t('toast.fullscreen'))
+          runtime.notify(msg('toast.fullscreen'))
         else if (result === 'exited')
-          runtime.notify(t('toast.exitFullscreen'))
+          runtime.notify(msg('toast.exitFullscreen'))
         else
-          runtime.notify(t('toast.fullscreenUnsupported'))
+          runtime.notify(msg('toast.fullscreenUnsupported'))
       }
       catch {
-        runtime.notify(t('toast.fullscreenFailed'))
+        runtime.notify(msg('toast.fullscreenFailed'))
       }
       return
     }
@@ -306,8 +310,8 @@ export async function executeAction(action: ActionId, runtime: ActionRuntime): P
       if (seekVideo(video, delta)) {
         const seconds = formatStepNumber(step)
         runtime.notify(direction > 0
-          ? t('toast.seekForward', { seconds })
-          : t('toast.seekBack', { seconds }))
+          ? msg('toast.seekForward', { seconds })
+          : msg('toast.seekBack', { seconds }))
       }
       return
     }
@@ -317,7 +321,7 @@ export async function executeAction(action: ActionId, runtime: ActionRuntime): P
       const frame = 1 / 30
       const delta = action === 'frameForward' ? frame : -frame
       if (seekVideo(video, delta))
-        runtime.notify(action === 'frameForward' ? t('toast.frameForward') : t('toast.frameBack'))
+        runtime.notify(action === 'frameForward' ? msg('toast.frameForward') : msg('toast.frameBack'))
       return
     }
     case 'speedDown':
@@ -334,23 +338,23 @@ export async function executeAction(action: ActionId, runtime: ActionRuntime): P
       else {
         adjustPlaybackRate(video, (action === 'speedUp' ? 1 : -1) * behavior.speedStep)
       }
-      runtime.notify(t('toast.speed', { rate: video.playbackRate.toFixed(2) }))
+      runtime.notify(msg('toast.speed', { rate: video.playbackRate.toFixed(2) }))
       runtime.saveSitePreference()
       return
     }
     case 'volumeDown':
     case 'volumeUp': {
       adjustVolume(video, (action === 'volumeUp' ? 1 : -1) * behavior.volumeStep)
-      runtime.notify(t('toast.volume', { percent: Math.round(video.volume * 100) }))
+      runtime.notify(msg('toast.volume', { percent: Math.round(video.volume * 100) }))
       runtime.saveSitePreference()
       return
     }
     case 'mute': {
       video.muted = !video.muted
       if (video.muted)
-        runtime.notify(t('toast.muted'))
+        runtime.notify(msg('toast.muted'))
       else
-        runtime.notify(t('toast.unmuted', { percent: Math.round(video.volume * 100) }))
+        runtime.notify(msg('toast.unmuted', { percent: Math.round(video.volume * 100) }))
       runtime.saveSitePreference()
       return
     }
@@ -358,13 +362,13 @@ export async function executeAction(action: ActionId, runtime: ActionRuntime): P
     case 'nextVideo': {
       const videos = runtime.getVideos()
       if (videos.length <= 1) {
-        runtime.notify(t('toast.onlyOneVideo'))
+        runtime.notify(msg('toast.onlyOneVideo'))
         return
       }
       const delta = action === 'nextVideo' ? 1 : -1
       const nextIndex = (runtime.selectedIndex + delta + videos.length) % videos.length
       runtime.selectIndex(nextIndex)
-      runtime.notify(t('toast.videoSwitched', { index: nextIndex + 1, total: videos.length }))
+      runtime.notify(msg('toast.videoSwitched', { index: nextIndex + 1, total: videos.length }))
       return
     }
     case 'pictureInPicture': {
@@ -374,7 +378,7 @@ export async function executeAction(action: ActionId, runtime: ActionRuntime): P
     case 'toggleLoop': {
       video.loop = !video.loop
       runtime.notifyStateChange?.()
-      runtime.notify(video.loop ? t('toast.loopOn') : t('toast.loopOff'))
+      runtime.notify(video.loop ? msg('toast.loopOn') : msg('toast.loopOff'))
       return
     }
     case 'markA': {
@@ -387,23 +391,23 @@ export async function executeAction(action: ActionId, runtime: ActionRuntime): P
       abStates.set(video, state)
       runtime.notifyStateChange?.()
       runtime.notify(resetInvalidB
-        ? t('toast.markAResetB', { time: formatTimestamp(state.a) })
-        : t('toast.markA', { time: formatTimestamp(state.a) }))
+        ? msg('toast.markAResetB', { time: formatTimestamp(state.a) })
+        : msg('toast.markA', { time: formatTimestamp(state.a) }))
       return
     }
     case 'markB': {
       const state = abStates.get(video)
       if (!state || state.a === null) {
-        runtime.notify(t('toast.abNeedA'))
+        runtime.notify(msg('toast.abNeedA'))
         return
       }
       if (video.currentTime <= state.a + 0.05) {
-        runtime.notify(t('toast.abInvalid'))
+        runtime.notify(msg('toast.abInvalid'))
         return
       }
       state.b = video.currentTime
       runtime.notifyStateChange?.()
-      runtime.notify(t('toast.abLoopOn', {
+      runtime.notify(msg('toast.abLoopOn', {
         a: formatTimestamp(state.a),
         b: formatTimestamp(state.b),
       }))
@@ -412,12 +416,12 @@ export async function executeAction(action: ActionId, runtime: ActionRuntime): P
     case 'clearAB': {
       const state = abStates.get(video)
       if (!state || (state.a === null && state.b === null)) {
-        runtime.notify(t('toast.abNoLoop'))
+        runtime.notify(msg('toast.abNoLoop'))
         return
       }
       abStates.delete(video)
       runtime.notifyStateChange?.()
-      runtime.notify(t('toast.abCleared'))
+      runtime.notify(msg('toast.abCleared'))
       return
     }
     case 'screenshot': {
@@ -427,7 +431,7 @@ export async function executeAction(action: ActionId, runtime: ActionRuntime): P
     case 'copyTimestamp': {
       const timestamp = formatTimestamp(video.currentTime)
       void copyText(timestamp).then((ok) => {
-        runtime.notify(ok ? t('toast.timestampCopied', { time: timestamp }) : t('toast.copyFailed'))
+        runtime.notify(ok ? msg('toast.timestampCopied', { time: timestamp }) : msg('toast.copyFailed'))
       })
       return
     }
@@ -443,12 +447,12 @@ export async function executeAction(action: ActionId, runtime: ActionRuntime): P
       const next = !runtime.tempDisabled
       runtime.setTempDisabled(next)
       if (next) {
-        runtime.notify(t('toast.tempDisabled', {
+        runtime.notify(msg('toast.tempDisabled', {
           key: runtime.getActionKeyLabel('toggleTempDisable'),
         }))
       }
       else {
-        runtime.notify(t('toast.tempEnabled'))
+        runtime.notify(msg('toast.tempEnabled'))
       }
       return
     }

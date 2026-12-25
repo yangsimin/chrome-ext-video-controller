@@ -23,6 +23,8 @@ export function collectOpenShadowRoots(root: Document | ShadowRoot = document): 
 
 /** 发现当前文档以及开放 Shadow DOM 中的全部有效视频 */
 export function getAllValidVideoElements(doc: Document = document): HTMLVideoElement[] {
+  if (typeof document === 'undefined')
+    return []
   const videos: HTMLVideoElement[] = []
   const seen = new Set<HTMLVideoElement>()
   const roots: Array<Document | ShadowRoot> = [doc, ...collectOpenShadowRoots(doc)]

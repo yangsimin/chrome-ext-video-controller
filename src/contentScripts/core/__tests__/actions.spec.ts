@@ -10,7 +10,8 @@ import {
 } from '../actions'
 import type { ActionRuntime } from '../actions'
 import { createDefaultSettings } from '~/shared/settings'
-import { setLanguage } from '~/shared/i18n'
+import { messageText, setLanguage } from '~/shared/i18n'
+import type { LocalizedMessage } from '~/shared/i18n'
 
 interface FakeVideo extends Partial<HTMLVideoElement> {
   currentTime: number
@@ -54,7 +55,7 @@ function createRuntime(video: FakeVideo, overrides: Partial<ActionRuntime> = {})
     video: video as unknown as HTMLVideoElement,
     settings,
     toast: { show: vi.fn() },
-    notify: (text: string) => notifications.push(text),
+    notify: (message: LocalizedMessage | string) => notifications.push(typeof message === 'string' ? message : messageText(message)),
     getVideos: () => [video as unknown as HTMLVideoElement],
     selectedIndex: 0,
     selectIndex,

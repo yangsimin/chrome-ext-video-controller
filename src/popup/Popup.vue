@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 import { useSettings } from '~/composables/useSettings'
 import ToggleSwitch from '~/components/ToggleSwitch.vue'
 import KeyCap from '~/components/KeyCap.vue'
@@ -10,8 +10,8 @@ import { CONTENT_MESSAGE_TYPES } from '~/contentScripts/bridge'
 import { APP_VERSION, getVersionChangelog } from '~/shared/changelog'
 import { isSiteDisabled } from '~/shared/settings'
 import { mutateSettings } from '~/shared/storage'
-import type { MessageKey } from '~/shared/i18n'
-import { locale, t } from '~/shared/i18n'
+import type { LocalizedMessage } from '~/shared/i18n'
+import { locale, messageText, t } from '~/shared/i18n'
 import type { ActionId } from '~/shared/shortcuts'
 import { formatKeyToken } from '~/shared/shortcuts'
 
@@ -36,7 +36,12 @@ const supported = ref(false)
 const status = ref<ContentStatus | null>(null)
 const statusLoading = ref(true)
 const statusError = ref(false)
-const feedback = ref('')
+const feedback = ref<{ message: LocalizedMessage; tone: 'success' | 'error' } | null>(null)
+
+watch(locale, (value) => {
+  document.documentElement.lang = value
+  document.title = t('app.name')
+}, { immediate: true })
 
 const masterEnabled = computed({
   get: () => settings.value.enabled,
@@ -208,15 +213,15 @@ async function openHelp() {
       { frameId: 0 },
     ) as { ok?: boolean } | undefined
     if (response?.ok) {
-      feedback.value = t('popup.helpSent')
+      feedback.value = { message: { key: 'popup.helpSent' }, tone: 'success' }
       await refreshStatus()
     }
     else {
-      feedback.value = t('popup.connectFailed')
+      feedback.value = { message: { key: 'popup.connectFailed' }, tone: 'error' }
     }
   }
   catch {
-    feedback.value = t('popup.connectFailed')
+    feedback.value = { message: { key: 'popup.connectFailed' }, tone: 'error' }
   }
 }
 
@@ -378,8 +383,13 @@ onMounted(async () => {
         </ul>
       </section>
 
-      <p v-if="feedback" class="vc-alert vc-alert--success" role="status">
-        {{ feedback }}
+      <p
+        v-if="feedback"
+        class="vc-alert"
+        :class="{ 'vc-alert--success': feedback.tone === 'success' }"
+        role="status"
+      >
+        {{ messageText(feedback.message) }}
       </p>
     </div>
 

@@ -19,6 +19,7 @@ const zh = {
   'common.unknown': '未知',
   'common.seconds': '秒',
   'common.percent': '%',
+  'key.space': '空格',
 
   'group.playback': '播放',
   'group.progress': '进度',
@@ -30,7 +31,7 @@ const zh = {
   'group.system': '系统',
 
   'action.playPause': '播放 / 暂停',
-  'action.fullscreen': '全屏 / 退出全屏',
+  'action.fullscreen': '全屏',
   'action.seekBack': '后退',
   'action.seekForward': '前进',
   'action.seekBackLarge': '大幅后退',
@@ -125,6 +126,7 @@ const zh = {
   'help.inputHint': '在输入框、文本域、下拉框与可编辑区域中不会触发快捷键',
   'help.prefixHint': '前缀模式已开启：先按 {key}，再按动作键',
   'help.open': '快捷键速查',
+  'help.short': '快捷键',
 
   'hud.showList': '显示视频选择列表',
   'hud.videoItem': '视频 {index}',
@@ -257,12 +259,27 @@ const zh = {
   'about.resetAll': '恢复所有默认设置',
   'about.resetConfirm': '确定恢复所有默认设置吗？站点规则、偏好与自定义快捷键都会清空。',
 
-  'changelog.v020': '补齐 Popup 与设置中心、快捷键自定义、配置持久化与同步、页面快捷键帮助、首次使用引导',
-  'changelog.v030': '支持开放 Shadow DOM 视频、当前视频识别与切换、站点规则、站点偏好记忆、全屏 HUD、画中画与临时禁用、frame 性能优化',
-  'changelog.v040': 'A-B 与单视频循环、HUD 个性化与主题、键位方案与配置导入导出、国际化与无障碍、逐帧/截图/时间戳/字幕与音轨',
+  'import.rootObject': '配置文件顶层必须是对象',
+  'import.fieldNumber': '{field} 必须是数字',
+  'import.fieldBoolean': '{field} 必须是布尔值',
+  'import.fieldString': '{field} 必须是字符串',
+  'import.fieldObject': '{field} 必须是对象',
+  'import.fieldInvalid': '{field} 取值无效',
+  'import.unknownShortcut': '未知的快捷键动作：{field}',
+  'import.invalidKey': '{field} 不是有效的按键',
+  'import.reservedKey': '{field} 使用了浏览器保留按键',
+  'import.duplicateShortcut': '{field} 与 {other} 使用了相同按键',
+  'import.numberRange': '{field} 必须在 {min} 到 {max} 之间',
+  'import.hexColor': '{field} 必须是 #RRGGBB 格式的颜色',
+  'import.invalidDomain': '{field} 不是有效的域名',
+  'import.invalidHostname': '{field} 不是有效的主机名',
+  'import.prefixConflict': '前缀键 {prefix} 与快捷键 {action} 冲突',
+
 }
 
 export type MessageKey = keyof typeof zh
+
+export const MESSAGE_KEYS = Object.keys(zh) as MessageKey[]
 
 const en: Record<MessageKey, string> = {
   'app.name': 'Video Controller',
@@ -280,6 +297,7 @@ const en: Record<MessageKey, string> = {
   'common.unknown': 'Unknown',
   'common.seconds': 's',
   'common.percent': '%',
+  'key.space': 'Space',
 
   'group.playback': 'Playback',
   'group.progress': 'Progress',
@@ -328,7 +346,7 @@ const en: Record<MessageKey, string> = {
   'action.toggleSubtitles.desc': 'Enable or disable subtitles for the current video',
   'action.cycleAudioTrack': 'Cycle audio track',
   'action.cycleAudioTrack.desc': 'Switch between available audio tracks (when supported)',
-  'action.toggleTempDisable': 'Temporarily disable shortcuts',
+  'action.toggleTempDisable': 'Pause shortcuts',
   'action.toggleTempDisable.desc': 'Pause/resume shortcuts on this page without changing saved settings',
   'action.help': 'Shortcut help',
   'action.help.desc': 'Open the shortcut cheat sheet',
@@ -386,6 +404,7 @@ const en: Record<MessageKey, string> = {
   'help.inputHint': 'Shortcuts are disabled in inputs, textareas, selects and editable areas',
   'help.prefixHint': 'Prefix mode: press {key} first, then an action key',
   'help.open': 'Shortcut cheat sheet',
+  'help.short': 'Keys',
 
   'hud.showList': 'Show video list',
   'hud.videoItem': 'Video {index}',
@@ -396,7 +415,7 @@ const en: Record<MessageKey, string> = {
 
   'popup.statusTitle': 'Current page',
   'popup.unsupportedPage': 'This page is not supported',
-  'popup.videoCountOne': '1 controllable video found',
+  'popup.videoCountOne': '{count} controllable video found',
   'popup.videoCountMany': '{count} controllable videos found',
   'popup.noVideos': 'No videos found on this page',
   'popup.disabledSite': 'Extension is disabled on this site',
@@ -495,7 +514,7 @@ const en: Record<MessageKey, string> = {
   'sites.remove': 'Delete rule',
   'sites.prefsTitle': 'Remembered playback preferences',
   'sites.prefsEmpty': 'No remembered preferences yet',
-  'sites.prefsEmptyHint': 'Turn on “Remember playback preferences by site”, then change speed or volume on a page; remembered sites will appear here.',
+  'sites.prefsEmptyHint': 'Turn on “Remember playback preferences per site”, then change speed or volume on a page; remembered sites will appear here.',
   'sites.prefsRate': 'Speed',
   'sites.prefsVolume': 'Volume',
   'sites.prefsMuted': 'Muted',
@@ -518,9 +537,22 @@ const en: Record<MessageKey, string> = {
   'about.resetAll': 'Reset all settings',
   'about.resetConfirm': 'Reset all settings? Site rules, preferences and custom shortcuts will be cleared.',
 
-  'changelog.v020': 'Popup and settings center, customizable shortcuts, persistent/synced settings, in-page shortcut help and first-run onboarding',
-  'changelog.v030': 'Open Shadow DOM discovery, active video switching, site rules, per-site preference memory, fullscreen HUD, Picture-in-Picture, temporary disable and frame perf optimization',
-  'changelog.v040': 'A-B and single-video loop, HUD personalization and themes, keymap presets with config import/export, i18n and accessibility, frame step/screenshot/timestamp/subtitles/audio track',
+  'import.rootObject': 'Root must be an object',
+  'import.fieldNumber': '{field} must be a number',
+  'import.fieldBoolean': '{field} must be boolean',
+  'import.fieldString': '{field} must be a string',
+  'import.fieldObject': '{field} must be an object',
+  'import.fieldInvalid': '{field} is invalid',
+  'import.unknownShortcut': 'Unknown shortcut action: {field}',
+  'import.invalidKey': '{field} is not a valid key',
+  'import.reservedKey': '{field} uses a browser-reserved key',
+  'import.duplicateShortcut': '{field} duplicates {other}',
+  'import.numberRange': '{field} must be between {min} and {max}',
+  'import.hexColor': '{field} must be a hex color (#RRGGBB)',
+  'import.invalidDomain': '{field} is not a valid domain',
+  'import.invalidHostname': '{field} is not a valid hostname',
+  'import.prefixConflict': 'Prefix key {prefix} conflicts with shortcut {action}',
+
 }
 
 const messages: Record<Locale, Record<MessageKey, string>> = {
@@ -542,9 +574,32 @@ export function setLanguage(setting: LanguageSetting) {
   locale.value = resolveLocale(setting)
 }
 
-export function t(key: MessageKey, params?: Record<string, string | number>): string {
-  const template = messages[locale.value]?.[key] ?? messages['zh-CN'][key] ?? key
+export type MessageParam = string | number | LocalizedMessage
+
+export interface LocalizedMessage {
+  key: MessageKey
+  params?: Record<string, MessageParam>
+}
+
+export function translate(key: MessageKey, targetLocale: Locale = locale.value, params?: Record<string, string | number>): string {
+  const template = messages[targetLocale]?.[key] ?? messages['zh-CN'][key] ?? key
   if (!params)
     return template
   return template.replace(/\{(\w+)\}/g, (_, name: string) => String(params[name] ?? `{${name}}`))
+}
+
+export function t(key: MessageKey, params?: Record<string, string | number>): string {
+  return translate(key, locale.value, params)
+}
+
+export function messageText(message: LocalizedMessage | null | undefined): string {
+  if (!message)
+    return ''
+  const params: Record<string, string | number> | undefined = message.params
+    ? Object.fromEntries(Object.entries(message.params).map(([name, value]) => [
+      name,
+      (typeof value === 'object' && value !== null) ? messageText(value) : value,
+    ]))
+    : undefined
+  return t(message.key, params)
 }

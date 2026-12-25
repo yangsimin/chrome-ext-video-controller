@@ -9,8 +9,8 @@ import {
   isReservedShortcut,
   isValidShortcutToken,
 } from '~/shared/shortcuts'
-import type { MessageKey } from '~/shared/i18n'
-import { locale, t } from '~/shared/i18n'
+import type { LocalizedMessage, MessageKey } from '~/shared/i18n'
+import { locale, messageText, t } from '~/shared/i18n'
 
 const props = defineProps<{
   action: ActionId
@@ -25,7 +25,7 @@ const emit = defineEmits<{
 }>()
 
 const recording = ref(false)
-const error = ref('')
+const error = ref<LocalizedMessage | null>(null)
 
 const label = computed(() => {
   if (recording.value)
@@ -45,14 +45,14 @@ function startRecording() {
     stopRecording()
     return
   }
-  error.value = ''
+  error.value = null
   recording.value = true
   window.addEventListener('keydown', handleRecordKey, true)
 }
 
-function getActionLabel(action: ActionId) {
+function definitionKey(action: ActionId): MessageKey {
   const definition = ACTION_DEFINITIONS.find(item => item.id === action)
-  return definition ? t(definition.labelKey as MessageKey) : action
+  return definition ? definition.labelKey as MessageKey : 'common.unknown'
 }
 
 function handleRecordKey(event: KeyboardEvent) {
@@ -72,31 +72,31 @@ function handleRecordKey(event: KeyboardEvent) {
     return
 
   if (!isValidShortcutToken(token)) {
-    error.value = t('shortcuts.invalid')
+    error.value = { key: 'shortcuts.invalid' }
     stopRecording()
     return
   }
 
   if (isReservedShortcut(token)) {
-    error.value = t('shortcuts.reserved')
+    error.value = { key: 'shortcuts.reserved' }
     stopRecording()
     return
   }
 
   if (props.prefixMode && token === props.prefixKey) {
-    error.value = t('shortcuts.prefixConflict')
+    error.value = { key: 'shortcuts.prefixConflict' }
     stopRecording()
     return
   }
 
   const conflictAction = findShortcutConflict(props.shortcuts, props.action, token)
   if (conflictAction) {
-    error.value = t('shortcuts.conflict', { action: getActionLabel(conflictAction) })
+    error.value = { key: 'shortcuts.conflict', params: { action: { key: definitionKey(conflictAction) } } }
     stopRecording()
     return
   }
 
-  error.value = ''
+  error.value = null
   stopRecording()
   emit('change', token)
 }
@@ -121,7 +121,7 @@ onBeforeUnmount(stopRecording)
       <kbd v-else class="vc-kbd" :class="{ 'vc-kbd--empty': !modelValue }">{{ label }}</kbd>
     </button>
     <p v-if="error" class="vc-key-recorder__error" role="alert">
-      {{ error }}
+      {{ messageText(error) }}
     </p>
   </div>
 </template>

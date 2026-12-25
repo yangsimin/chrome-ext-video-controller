@@ -1,13 +1,13 @@
 # 商店上架材料 / Store Listing
 
-适用版本：`v0.7.1`
+适用版本：`v0.8.0`
 
 ## 基本信息
 
 | 字段 | 内容 |
 |------|------|
 | 扩展名称 | Video Controller |
-| 版本 | 0.7.1 |
+| 版本 | 0.8.0 |
 | 分类 | 生产工具 / Productivity |
 | 语言 | 简体中文、English |
 | 单一用途说明 | 为网页中的 HTML5 视频提供统一的键盘快捷键控制与反馈 |
@@ -45,6 +45,7 @@ Video Controller 把视频网站式的快捷键体验带到所有网页的 HTML5
 
 ## 上架前检查清单
 
+- [x] 名称与描述已通过 `extension/_locales/{zh_CN,en}/messages.json` 本地化
 - [x] 16/32/48/128 图标已生成（`extension/assets/icon-{size}.png`）
 - [x] 扩展描述、权限理由、隐私政策（`docs/PRIVACY.md`）已准备
 - [x] 变更日志已生成（`CHANGELOG.md` 及 Options 关于页）
@@ -58,3 +59,25 @@ Video Controller 把视频网站式的快捷键体验带到所有网页的 HTML5
 - 不在页面中注入远程脚本，不修改网页内容与账号数据
 - 收起/禁用后快捷键与 HUD 不生效
 - 截图文件下载由本地 Blob 触发，不经过服务器
+
+## English store copy
+
+**Short description (132 chars max)**
+
+Control web videos with keyboard shortcuts: play, seek, speed, volume, fullscreen, PiP, loops and subtitles.
+
+**Detailed description**
+
+Video Controller brings video-site keyboard shortcuts to every HTML5 video on the web, without per-site configuration.
+
+- **Unified shortcuts**: Space to play/pause, `j/k/m` volume, `h/l/H/L` seek, `x/c/z` speed, `f` fullscreen, `p` Picture-in-Picture
+- **Cross-origin iframes**: content scripts run in every frame, including embedded players
+- **Multi-video & Shadow DOM**: pick the active video from the floating dock, including videos inside open shadow roots
+- **Fully configurable**: record custom keys, detect conflicts and browser-reserved keys, with Standard / One-hand / Custom presets
+- **Optional per-site preferences**: remember playback rate, volume and mute state per site
+- **Playback enhancements**: A-B and single-video loops, frame stepping, screenshots, timestamp copying, subtitle toggles/styles and audio track switching (when supported)
+- **Lightweight HUD**: dark neutral overlay, toast feedback with countdown, source list, hover outline and fullscreen fallback
+- **Neutral utility UI**: system fonts, neutral greys, white cards and one functional blue accent; light and dark themes
+- **Full Chinese & English interface with live language switching**
+
+Privacy: all data stays in local browser storage. No network requests, uploads or analytics.
