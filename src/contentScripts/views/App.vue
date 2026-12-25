@@ -734,7 +734,6 @@ function selectVideo(index: number) {
     Object.assign(outlineEl.style, {
       position: 'fixed',
       pointerEvents: 'none',
-      border: `4px solid ${settings.value.feedback.outlineColor}`,
       boxSizing: 'border-box',
       zIndex: '2147483645',
       display: 'none',
@@ -1043,13 +1042,26 @@ else
       v-show="listVisible"
       class="vc-video-list"
       role="listbox"
-      :aria-label="t('hud.showList')"
+      :aria-label="t('hud.listTitle')"
     >
+      <li class="vc-video-list__head" role="presentation">
+        <span class="vc-video-list__title">{{ t('hud.listTitle') }} · {{ videoElements.length }}</span>
+        <button
+          type="button"
+          class="vc-video-list__help"
+          @click.stop="openHelp"
+        >
+          {{ t('help.title') }}
+          <kbd>{{ formatKeyToken(settings.shortcuts.help, locale) }}</kbd>
+        </button>
+      </li>
       <li
         v-for="(_, index) in videoElements"
         :key="index"
         class="vc-video-list__item"
         :class="{ 'vc-video-list__item--active': index === videoSelectedIndex }"
+        role="option"
+        :aria-selected="index === videoSelectedIndex"
         @mouseenter="selectVideo(index)"
         @mouseleave="unselectVideo(index)"
       >
@@ -1060,8 +1072,11 @@ else
             type="radio"
             name="vc-video-select"
             :value="index"
+            :aria-label="t('hud.videoItem', { index: index + 1 })"
           >
-          <span>{{ t('hud.videoItem', { index: index + 1 }) }}</span>
+          <span class="vc-video-list__index">{{ String(index + 1).padStart(2, '0') }}</span>
+          <span class="vc-video-list__name">{{ t('hud.videoItem', { index: index + 1 }) }}</span>
+          <span class="vc-video-list__tally" aria-hidden="true" />
         </label>
       </li>
     </ul>
@@ -1076,10 +1091,13 @@ else
         @pointerdown="onDockPointerDown"
         @click="onDockClick"
       >
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <rect x="3" y="5" width="18" height="14" rx="4" />
-          <path d="M10 9.5 15 12l-5 2.5z" fill="currentColor" stroke="none" />
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="3" y="4.5" width="18" height="12.5" rx="2.5" />
+          <path d="M8.5 20h7M12 17v3" />
+          <path d="M10.2 8.4v4.2l3.8-2.1z" fill="currentColor" stroke="none" />
         </svg>
+        <span class="vc-dock__tally" aria-hidden="true" />
+        <span v-if="videoElements.length > 1" class="vc-dock__count">{{ videoElements.length }}</span>
       </button>
     </div>
   </div>

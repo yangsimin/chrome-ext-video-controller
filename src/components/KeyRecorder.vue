@@ -114,7 +114,10 @@ onBeforeUnmount(stopRecording)
       :aria-pressed="recording"
       @click="startRecording"
     >
-      <span v-if="recording" class="vc-key-btn__recording">{{ label }}</span>
+      <span v-if="recording" class="vc-key-btn__recording">
+        <span class="vc-key-btn__dot" aria-hidden="true" />
+        {{ label }}
+      </span>
       <kbd v-else class="vc-kbd" :class="{ 'vc-kbd--empty': !modelValue }">{{ label }}</kbd>
     </button>
     <p v-if="error" class="vc-key-recorder__error" role="alert">

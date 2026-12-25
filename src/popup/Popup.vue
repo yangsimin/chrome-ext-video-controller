@@ -3,6 +3,8 @@ import { computed, onMounted, ref } from 'vue'
 import { useSettings } from '~/composables/useSettings'
 import ToggleSwitch from '~/components/ToggleSwitch.vue'
 import KeyCap from '~/components/KeyCap.vue'
+import AppIcon from '~/components/AppIcon.vue'
+import BrandMark from '~/components/BrandMark.vue'
 import type { ContentStatus } from '~/contentScripts/bridge'
 import { CONTENT_MESSAGE_TYPES } from '~/contentScripts/bridge'
 import { APP_VERSION, getVersionChangelog } from '~/shared/changelog'
@@ -107,6 +109,12 @@ const welcomeBody = computed(() => t('onboarding.welcomeBody', {
   key: formatKeyToken(settings.value.shortcuts.help, locale.value),
 }))
 
+const quickMoreText = computed(() => t('popup.quickMore', {
+  key: formatKeyToken(settings.value.shortcuts.help, locale.value),
+}))
+
+const helpTokenLabel = computed(() => formatKeyToken(settings.value.shortcuts.help, locale.value))
+
 const updateNotes = computed(() => {
   const entry = getVersionChangelog(APP_VERSION)
   if (!entry)
@@ -140,6 +148,24 @@ const statusTone = computed(() => {
   if ((status.value?.videoCount ?? 0) > 0)
     return 'success'
   return 'muted'
+})
+
+const selectedMeta = computed(() => {
+  if (statusTone.value !== 'success' || !status.value)
+    return ''
+  const total = status.value.videoCount
+  if (total <= 0)
+    return ''
+  const index = Math.min(Math.max(status.value.selectedIndex + 1, 1), total)
+  return t('popup.selectedMeta', { index, total })
+})
+
+const emptyHint = computed(() => {
+  if (statusTone.value !== 'muted' || !loaded.value || !supported.value || !settings.value.enabled || statusError.value)
+    return ''
+  if (!status.value || status.value.videoCount > 0)
+    return ''
+  return t('popup.emptyHint')
 })
 
 const siteControlDisabled = computed(() => !loaded.value || !supported.value || !settings.value.enabled)
@@ -232,19 +258,14 @@ onMounted(async () => {
 
 <template>
   <main class="vc-popup">
-    <header class="vc-popup__header">
-      <div class="vc-brand">
-        <span class="vc-brand__mark" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <rect x="3" y="5" width="18" height="14" rx="4" />
-            <path d="M10 9.5 15 12l-5 2.5z" fill="currentColor" stroke="none" />
-          </svg>
-        </span>
+    <header class="vc-masthead">
+      <div class="vc-masthead__brand">
+        <BrandMark :size="30" />
         <div>
-          <div class="vc-brand__name">
+          <div class="vc-masthead__name">
             {{ t('app.name') }}
           </div>
-          <div class="vc-brand__version">
+          <div class="vc-masthead__meta">
             v{{ APP_VERSION }}
           </div>
         </div>
@@ -256,42 +277,71 @@ onMounted(async () => {
       />
     </header>
 
-    <section v-if="bannerMode" class="vc-banner">
-      <div>
+    <section v-if="bannerMode" class="vc-note" role="note">
+      <div class="vc-note__body">
         <template v-if="bannerMode === 'welcome'">
-          <p class="vc-banner__title">
-            {{ t('onboarding.welcomeTitle') }}
+          <p class="vc-note__title">
+            <span class="vc-note__mark">{{ t('onboarding.welcomeTitle') }}</span>
           </p>
-          <p class="vc-banner__body">
+          <p class="vc-note__text">
             {{ welcomeBody }}
           </p>
         </template>
         <template v-else>
-          <p class="vc-banner__title">
-            {{ t('onboarding.updateTitle', { version: APP_VERSION }) }}
+          <p class="vc-note__title">
+            <span class="vc-note__mark">{{ t('onboarding.updateTitle', { version: APP_VERSION }) }}</span>
           </p>
-          <ul class="vc-banner__body" style="margin: 4px 0 0; padding-left: 16px;">
+          <ul class="vc-note__list">
             <li v-for="note in updateNotes" :key="note">
               {{ note }}
             </li>
           </ul>
         </template>
       </div>
-      <button type="button" class="vc-btn vc-btn--small vc-btn--ghost" @click="dismissOnboarding">
-        {{ t('onboarding.dismiss') }}
+      <button
+        type="button"
+        class="vc-note__dismiss"
+        :aria-label="t('onboarding.dismiss')"
+        :title="t('onboarding.dismiss')"
+        @click="dismissOnboarding"
+      >
+        <AppIcon name="close" :size="14" />
       </button>
     </section>
 
     <div class="vc-popup__body">
-      <section class="vc-card vc-status-card">
-        <div class="vc-row vc-row--between">
-          <span class="vc-eyebrow">{{ t('popup.statusTitle') }}</span>
-          <span class="vc-site-chip">{{ hostname || '—' }}</span>
+      <section class="vc-card vc-status">
+        <div class="vc-status__head">
+          <span class="vc-meta-label">{{ t('popup.statusTitle') }}</span>
+          <span class="vc-domain" :title="hostname">
+            {{ hostname || '—' }}
+          </span>
         </div>
-        <p class="vc-status-line" :class="`vc-status-line--${statusTone}`">
-          {{ statusText }}
+        <div class="vc-status__main">
+          <span
+            class="vc-status__dot"
+            :class="`vc-status__dot--${statusTone}`"
+            aria-hidden="true"
+          />
+          <p
+            class="vc-status__text"
+            :class="{
+              'vc-status__text--warning': statusTone === 'warning',
+              'vc-status__text--muted': statusTone === 'muted',
+            }"
+            role="status"
+            aria-live="polite"
+          >
+            {{ statusText }}
+          </p>
+        </div>
+        <p v-if="selectedMeta" class="vc-status__sub vc-status__sub--mono">
+          {{ selectedMeta }}
         </p>
-        <div class="vc-row vc-row--between vc-site-row">
+        <p v-else-if="emptyHint" class="vc-status__sub">
+          {{ emptyHint }}
+        </p>
+        <div class="vc-status__site">
           <span class="vc-label">{{ t('popup.siteEnable') }}</span>
           <ToggleSwitch
             v-model="siteEnabled"
@@ -308,19 +358,21 @@ onMounted(async () => {
           :disabled="!supported"
           @click="openHelp"
         >
-          {{ t('popup.openHelp') }}
+          <span>{{ t('popup.openHelp') }}</span>
+          <kbd class="vc-kbd vc-kbd--on-strong">{{ helpTokenLabel }}</kbd>
         </button>
-        <button type="button" class="vc-btn vc-btn--ghost" @click="openOptions">
-          {{ t('popup.openOptions') }}
+        <button type="button" class="vc-btn vc-btn--secondary" @click="openOptions">
+          <AppIcon name="settings" :size="15" />
+          <span>{{ t('popup.openOptions') }}</span>
         </button>
       </div>
 
-      <section class="vc-card">
-        <div class="vc-row vc-row--between">
-          <h2 class="vc-card__title">
-            {{ t('help.title') }}
+      <section class="vc-card vc-quick">
+        <div class="vc-quick__head">
+          <h2 class="vc-quick__title">
+            {{ t('popup.quickTitle') }}
           </h2>
-          <span class="vc-badge">{{ t('options.nav.shortcuts') }}</span>
+          <span class="vc-quick__count">{{ String(quickActions.length).padStart(2, '0') }}</span>
         </div>
         <ul class="vc-quick-list">
           <li v-for="item in quickActions" :key="item.id" class="vc-quick-item">
@@ -328,16 +380,19 @@ onMounted(async () => {
             <KeyCap :token="item.token" />
           </li>
         </ul>
+        <p class="vc-quick__foot">
+          {{ quickMoreText }}
+        </p>
       </section>
 
-      <p v-if="feedback" class="vc-inline-msg">
+      <p v-if="feedback" class="vc-alert vc-alert--success" role="status">
         {{ feedback }}
       </p>
     </div>
 
     <footer class="vc-popup__footer">
       <span>{{ t('popup.footer') }}</span>
-      <span>{{ APP_VERSION }}</span>
+      <span class="vc-popup__footer-ver">v{{ APP_VERSION }}</span>
     </footer>
   </main>
 </template>

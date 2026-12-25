@@ -87,6 +87,35 @@ describe('content App integration', () => {
     wrapper.unmount()
   })
 
+  it('shows source count on the dock and opens help from the source list', async () => {
+    const first = document.createElement('video')
+    first.setAttribute('src', 'https://example.com/a.mp4')
+    const second = document.createElement('video')
+    second.setAttribute('src', 'https://example.com/b.mp4')
+    document.body.append(first, second)
+
+    const overlay = document.createElement('div')
+    document.body.appendChild(overlay)
+
+    const wrapper = mount(App, {
+      global: { provide: { overlayRoot: overlay } },
+      attachTo: document.body,
+    })
+    await flushPromises()
+
+    expect(wrapper.find('.vc-dock__count').text()).toBe('2')
+    expect(wrapper.findAll('.vc-video-list__item')).toHaveLength(2)
+
+    await wrapper.find('.vc-video-list__help').trigger('click')
+    await flushPromises()
+    expect(wrapper.find('.vc-help-backdrop').exists()).toBe(true)
+
+    dispatchKey('Escape')
+    await flushPromises()
+    expect(wrapper.find('.vc-help-backdrop').exists()).toBe(false)
+    wrapper.unmount()
+  })
+
   it('hides HUD when site is disabled in settings', async () => {
     mocks.storageData['video-controller:settings'] = {
       schemaVersion: 1,

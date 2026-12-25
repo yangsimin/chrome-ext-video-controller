@@ -95,9 +95,11 @@ describe('extension pages smoke', () => {
     await navButtons[1].trigger('click')
     expect(wrapper.text()).toContain('行为设置')
     expect(wrapper.text()).toContain('按站点记住播放偏好')
+    expect(wrapper.text()).toContain('HUD 预览')
 
     await navButtons[2].trigger('click')
     expect(wrapper.text()).toContain('站点规则')
+    expect(wrapper.text()).toContain('还没有禁用规则')
     await navButtons[3].trigger('click')
     expect(wrapper.text()).toContain('配置导入导出')
     wrapper.unmount()

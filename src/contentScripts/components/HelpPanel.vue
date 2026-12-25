@@ -1,17 +1,20 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import type { Settings } from '~/shared/settings'
 import type { MessageKey } from '~/shared/i18n'
 import { locale, t } from '~/shared/i18n'
 import { ACTION_DEFINITIONS, ACTION_GROUPS, formatKeyToken } from '~/shared/shortcuts'
+import BrandMark from '~/components/BrandMark.vue'
+import AppIcon from '~/components/AppIcon.vue'
 
 defineProps<{
   settings: Settings
 }>()
 
-defineEmits<{ (event: 'close'): void }>()
+const emit = defineEmits<{ (event: 'close'): void }>()
 
 const closeBtn = ref<HTMLButtonElement | null>(null)
+let previousFocus: HTMLElement | null = null
 
 const groups = computed(() => ACTION_GROUPS.map(group => ({
   ...group,
@@ -22,8 +25,20 @@ function keyLabel(token: string) {
   return token ? formatKeyToken(token, locale.value) : t('shortcuts.empty')
 }
 
-onMounted(() => {
+function onKeydown(event: KeyboardEvent) {
+  if (event.key !== 'Tab')
+    return
+  event.preventDefault()
   closeBtn.value?.focus()
+}
+
+onMounted(() => {
+  previousFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null
+  closeBtn.value?.focus()
+})
+
+onBeforeUnmount(() => {
+  previousFocus?.focus?.()
 })
 </script>
 
@@ -32,27 +47,31 @@ onMounted(() => {
     class="vc-help-backdrop"
     role="dialog"
     aria-modal="true"
-    :aria-label="t('help.title')"
-    @click.self="$emit('close')"
+    aria-labelledby="vc-help-title"
+    @click.self="emit('close')"
+    @keydown="onKeydown"
   >
     <div class="vc-help-panel">
       <div class="vc-help-header">
-        <div>
-          <h2 class="vc-help-title">
-            {{ t('help.title') }}
-          </h2>
-          <p class="vc-help-subtitle">
-            {{ t('help.subtitle') }}
-          </p>
+        <div class="vc-help-header__brand">
+          <BrandMark :size="30" />
+          <div>
+            <h2 id="vc-help-title" class="vc-help-title">
+              {{ t('help.title') }}
+            </h2>
+            <p class="vc-help-subtitle">
+              {{ t('help.subtitle') }}
+            </p>
+          </div>
         </div>
         <button
           ref="closeBtn"
           type="button"
           class="vc-help-close"
           :aria-label="t('common.close')"
-          @click="$emit('close')"
+          @click="emit('close')"
         >
-          ×
+          <AppIcon name="close" :size="16" />
         </button>
       </div>
 
@@ -77,7 +96,7 @@ onMounted(() => {
       </div>
 
       <div class="vc-help-footer">
-        <p v-if="settings.behavior.prefixMode">
+        <p v-if="settings.behavior.prefixMode" class="vc-help-prefix">
           {{ t('help.prefixHint', { key: keyLabel(settings.behavior.prefixKey) }) }}
         </p>
         <p>{{ t('help.inputHint') }}</p>

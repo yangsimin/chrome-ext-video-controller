@@ -1,0 +1,96 @@
+{
+  "name": "Slate & Marker",
+  "version": "0.5.0",
+  "updated": "2026-12-25",
+  "platform": "web",
+  "world": "Call-sheet desk paper surfaces + ink monitor OSD",
+  "tokens": {
+    "light": {
+      "bg": "#F2F1EB",
+      "surface": "#FFFFFF",
+      "surface2": "#ECEAE2",
+      "surface3": "#E2DFD4",
+      "line": "#DAD7CB",
+      "lineStrong": "#B3AFA0",
+      "text": "#171A1E",
+      "muted": "#66645B",
+      "faint": "#706D63",
+      "marker": "#F2E05A",
+      "markerInk": "#171A1E",
+      "tally": "#D9342B",
+      "warning": "#8A5300",
+      "danger": "#C22F26",
+      "success": "#1B6B43",
+      "strong": "#171A1E",
+      "strongText": "#F5F2E9",
+      "railBg": "#171A1E",
+      "noteBg": "#FAF6D9"
+    },
+    "dark": {
+      "bg": "#111317",
+      "surface": "#191C21",
+      "surface2": "#23272E",
+      "surface3": "#2B3038",
+      "line": "#2C3038",
+      "lineStrong": "#454B56",
+      "text": "#F3F1E9",
+      "muted": "#A7A49A",
+      "faint": "#908D84",
+      "marker": "#F2E05A",
+      "tally": "#FF5B4D",
+      "warning": "#F0B24A",
+      "danger": "#FF6B5E",
+      "success": "#4EC98A",
+      "strong": "#F2E05A",
+      "strongText": "#171A1E",
+      "railBg": "#0C0E11",
+      "noteBg": "#262417"
+    },
+    "hud": {
+      "bg": "rgba(19, 22, 27, 0.96)",
+      "text": "#F5F2E9",
+      "muted": "#A8A59B",
+      "border": "rgba(255, 255, 255, 0.16)",
+      "borderStrong": "rgba(255, 255, 255, 0.3)",
+      "marker": "#F2E05A",
+      "markerInk": "#171A1E",
+      "tally": "#FF5B4D",
+      "helpPaper": "#F4F3EE",
+      "helpInk": "#171A1E"
+    }
+  },
+  "typography": {
+    "ui": ["Archivo", "-apple-system", "BlinkMacSystemFont", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "sans-serif"],
+    "mono": ["ui-monospace", "SF Mono", "JetBrains Mono", "Menlo", "Consolas", "monospace"],
+    "files": ["src/assets/fonts/archivo-latin.woff2", "src/assets/fonts/archivo-latin-ext.woff2"]
+  },
+  "shape": {
+    "radiusKeycap": "5-6px",
+    "radiusControl": "7-8px",
+    "radiusCard": "12px",
+    "radiusPanel": "14-16px",
+    "controlHeight": "34px",
+    "dockSize": "42px"
+  },
+  "motion": {
+    "ease": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+    "fast": "120ms",
+    "base": "140-200ms",
+    "toastFade": "160ms",
+    "signature": "tilted highlighter swipe + toast countdown bar"
+  },
+  "components": [
+    "BrandMark",
+    "AppIcon",
+    "ToggleSwitch",
+    "NumberStepper",
+    "KeyRecorder",
+    "KeyCap",
+    "Popup",
+    "Options",
+    "HudDock",
+    "SourceList",
+    "Toast",
+    "HelpPanel"
+  ]
+}

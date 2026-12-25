@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ref, watch } from 'vue'
+import AppIcon from './AppIcon.vue'
 
 const props = withDefaults(defineProps<{
   modelValue: number
@@ -67,7 +68,7 @@ watch(() => props.modelValue, (value) => {
       :disabled="modelValue <= min"
       @click="stepBy(-1)"
     >
-      −
+      <AppIcon name="minus" :size="13" />
     </button>
     <input
       v-model="text"
@@ -77,6 +78,8 @@ watch(() => props.modelValue, (value) => {
       :aria-label="ariaLabel"
       @change="commit"
       @keydown.enter="($event.target as HTMLInputElement).blur()"
+      @keydown.up.prevent="stepBy(1)"
+      @keydown.down.prevent="stepBy(-1)"
     >
     <span v-if="unit" class="vc-stepper__unit">{{ unit }}</span>
     <button
@@ -86,7 +89,7 @@ watch(() => props.modelValue, (value) => {
       :disabled="modelValue >= max"
       @click="stepBy(1)"
     >
-      +
+      <AppIcon name="plus" :size="13" />
     </button>
   </div>
 </template>

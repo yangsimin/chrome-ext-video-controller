@@ -7,11 +7,12 @@ export interface ToastShowOptions {
 
 const TOAST_FADE_DURATION = 160
 
-// 信息提示弹框：键帽 + 动作文案，固定覆盖层展示
+// 信息提示：键帽 + 动作文案 + 剩余时长进度条，固定覆盖层展示
 export class Toast {
   private divEl: HTMLDivElement
   private keyEl: HTMLElement
   private textEl: HTMLSpanElement
+  private progressEl: HTMLSpanElement
   private container: HTMLElement
   private timer: ReturnType<typeof setTimeout> | undefined
   private transitionTimer: ReturnType<typeof setTimeout> | undefined
@@ -32,7 +33,11 @@ export class Toast {
     this.textEl = document.createElement('span')
     this.textEl.className = 'vc-toast-text'
 
-    this.divEl.append(this.keyEl, this.textEl)
+    this.progressEl = document.createElement('span')
+    this.progressEl.className = 'vc-toast-progress'
+    this.progressEl.setAttribute('aria-hidden', 'true')
+
+    this.divEl.append(this.keyEl, this.textEl, this.progressEl)
   }
 
   show(text = '', options: ToastShowOptions = {}) {
@@ -45,6 +50,8 @@ export class Toast {
       this.divEl.remove()
       return
     }
+
+    const duration = options.duration ?? 1000
 
     this.textEl.textContent = text
     if (options.key) {
@@ -60,13 +67,22 @@ export class Toast {
     this.divEl.classList.toggle('vc-toast--top-center', options.position !== 'bottom-right')
 
     this._resetOpacity()
+    this._restartProgress(duration)
     if (!this.divEl.isConnected)
       this.container.append(this.divEl)
 
     this.timer = setTimeout(() => {
       this.timer = undefined
       this._hide()
-    }, options.duration ?? 1000)
+    }, duration)
+  }
+
+  private _restartProgress(duration: number) {
+    this.progressEl.style.animation = 'none'
+    // 强制重排以重新开始倒计时动画
+    void this.progressEl.offsetWidth
+    this.progressEl.style.animation = ''
+    this.progressEl.style.animationDuration = `${duration}ms`
   }
 
   private _hide() {

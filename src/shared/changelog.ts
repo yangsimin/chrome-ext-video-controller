@@ -11,6 +11,26 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '0.5.0',
+    date: '2026-12-25',
+    titleZh: '界面与交互重构：Slate & Marker',
+    titleEn: 'UI & interaction rebuild: Slate & Marker',
+    notesZh: [
+      '全新视觉系统：纸质通告单界面 + 墨色监视器 HUD，荧光黄马克笔与场记红强调',
+      'Popup 重做：墨色页眉、状态卡与当前视频序号、空状态提示、快捷键主入口与常用键速查',
+      'Options 重做：墨色侧栏导航、双列快捷键分组、HUD 实时预览、分段控件与空状态引导',
+      '页面内 HUD 重做：方形悬浮入口（录制灯 + 数量角标）、带快捷键入口的视频源列表、倒计时进度条 Toast 与纸质快捷键速查面板',
+      '新增 Archivo 字体与自绘 SVG 图标体系，更新多尺寸扩展图标；默认浅色主题并适配深色主题',
+    ],
+    notesEn: [
+      'New visual system: paper call-sheet surfaces plus an ink monitor HUD with highlighter yellow and tally red',
+      'Rebuilt popup: ink masthead, status card with live video index, empty-state hint, primary shortcut entry and essential keys',
+      'Rebuilt options: ink sidebar rail, two-column shortcut groups, live HUD preview, segmented controls and teaching empty states',
+      'Rebuilt in-page HUD: square slate dock with tally light and count badge, source list with shortcut entry, countdown toast and paper shortcut sheet',
+      'Added Archivo type and hand-drawn SVG icon set, refreshed multi-size extension icons; light default theme with matching dark theme',
+    ],
+  },
+  {
     version: '0.4.0',
     date: '2026-12-25',
     titleZh: '播放增强与发布准备',

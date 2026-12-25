@@ -93,7 +93,7 @@ export function createDefaultSettings(): Settings {
       toastPosition: 'top-center',
       outlineEnabled: true,
       outlineColor: '#FF5A4E',
-      theme: 'dark',
+      theme: 'light',
       language: 'auto',
       hudPosition: null,
       subtitleFontSize: 28,
@@ -212,7 +212,9 @@ export function normalizeSettings(raw: unknown): Settings {
       ? rawFeedback.outlineEnabled
       : defaults.feedback.outlineEnabled,
     outlineColor: normalizeHexColor(rawFeedback.outlineColor, defaults.feedback.outlineColor),
-    theme: rawFeedback.theme === 'light' ? 'light' : 'dark',
+    theme: (rawFeedback.theme === 'light' || rawFeedback.theme === 'dark')
+      ? rawFeedback.theme
+      : defaults.feedback.theme,
     language: (rawFeedback.language === 'zh-CN' || rawFeedback.language === 'en')
       ? rawFeedback.language
       : 'auto',
