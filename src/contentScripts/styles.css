@@ -2,12 +2,14 @@
   --vc-font-ui: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
   --vc-font-mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
 
-  --vc-hud-bg: rgba(24, 24, 27, 0.97);
-  --vc-hud-border: rgba(255, 255, 255, 0.12);
-  --vc-hud-border-strong: rgba(255, 255, 255, 0.24);
+  --vc-hud-bg: rgba(22, 23, 27, 0.97);
+  --vc-hud-raised: #22242b;
+  --vc-hud-border: rgba(255, 255, 255, 0.14);
+  --vc-hud-border-strong: rgba(255, 255, 255, 0.28);
+  --vc-hud-line: rgba(255, 255, 255, 0.08);
   --vc-hud-text: #f4f4f5;
   --vc-hud-muted: #a1a1aa;
-  --vc-hud-hover: rgba(255, 255, 255, 0.06);
+  --vc-hud-hover: rgba(255, 255, 255, 0.07);
   --vc-accent: #5b8cff;
   --vc-accent-solid: #2f6bff;
   --vc-ease: cubic-bezier(0.2, 0, 0, 1);
@@ -97,7 +99,9 @@
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  padding: 3px 4px 6px 8px;
+  margin-bottom: 4px;
+  padding: 3px 4px 7px 8px;
+  border-bottom: 1px solid var(--vc-hud-line);
 }
 
 .vc-video-list__title {
@@ -146,7 +150,7 @@
 
 .vc-video-list__item {
   border-radius: 6px;
-  transition: background-color 120ms var(--vc-ease);
+  transition: background-color 120ms var(--vc-ease), box-shadow 120ms var(--vc-ease);
 }
 
 .vc-video-list__item:hover {
@@ -155,7 +159,8 @@
 
 .vc-video-list__item--active,
 .vc-video-list__item--active:hover {
-  background: rgba(91, 140, 255, 0.16);
+  background: rgba(91, 140, 255, 0.18);
+  box-shadow: inset 0 0 0 1px rgba(91, 140, 255, 0.42);
 }
 
 .vc-video-list__label {
@@ -220,9 +225,9 @@
   width: 40px;
   height: 40px;
   padding: 0;
-  border: 1px solid var(--vc-hud-border);
+  border: 1px solid var(--vc-hud-border-strong);
   border-radius: 999px;
-  background: var(--vc-hud-bg);
+  background: var(--vc-hud-raised);
   color: var(--vc-hud-text);
   box-shadow: 0 8px 22px rgba(0, 0, 0, 0.38), 0 1px 3px rgba(0, 0, 0, 0.3);
   cursor: pointer;
@@ -234,8 +239,8 @@
 
 .vc-dock:hover {
   opacity: 1;
-  border-color: var(--vc-hud-border-strong);
-  background: #242429;
+  border-color: rgba(255, 255, 255, 0.4);
+  background: #2a2d36;
 }
 
 .vc-dock:active {
@@ -267,6 +272,7 @@
   padding: 0 4px;
   box-sizing: border-box;
   border-radius: 999px;
+  box-shadow: 0 0 0 2px #17181c;
   background: var(--vc-accent-solid);
   color: #ffffff;
   font-family: var(--vc-font-mono);
@@ -288,9 +294,9 @@
   padding: 7px 12px 8px 7px;
   box-sizing: border-box;
   overflow: hidden;
-  border: 1px solid var(--vc-hud-border);
-  border-radius: 8px;
-  background: var(--vc-hud-bg);
+  border: 1px solid var(--vc-hud-border-strong);
+  border-radius: 9px;
+  background: var(--vc-hud-raised);
   color: var(--vc-hud-text);
   box-shadow: 0 10px 28px rgba(0, 0, 0, 0.4), 0 1px 4px rgba(0, 0, 0, 0.3);
   font-family: var(--vc-font-ui);
@@ -378,7 +384,7 @@
   padding: 18px 20px 14px;
   border: 1px solid var(--vc-hud-border);
   border-radius: 12px;
-  background: #1b1b1f;
+  background: var(--vc-hud-bg);
   color: var(--vc-hud-text);
   box-shadow: 0 20px 56px rgba(0, 0, 0, 0.45);
 }
@@ -421,8 +427,8 @@
   height: 26px;
   padding: 0;
   border: 1px solid var(--vc-hud-border);
-  border-radius: 6px;
-  background: transparent;
+  border-radius: 7px;
+  background: var(--vc-hud-raised);
   color: var(--vc-hud-muted);
   cursor: pointer;
   transition: background-color 120ms var(--vc-ease), color 120ms var(--vc-ease);
@@ -444,7 +450,7 @@
   gap: 14px 24px;
   margin-top: 14px;
   padding-top: 14px;
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  border-top: 1px solid var(--vc-hud-line);
 }
 
 .vc-help-group-title {
@@ -478,10 +484,10 @@
   min-height: 21px;
   padding: 1px 6px;
   box-sizing: border-box;
-  border: 1px solid #3d3d46;
+  border: 1px solid #424654;
   border-bottom-width: 2px;
-  border-radius: 4px;
-  background: #2a2a30;
+  border-radius: 5px;
+  background: #262832;
   color: var(--vc-hud-text);
   font-family: var(--vc-font-mono);
   font-size: 10.5px;
@@ -493,7 +499,7 @@
 .vc-help-footer {
   margin-top: 14px;
   padding-top: 10px;
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  border-top: 1px solid var(--vc-hud-line);
   font-size: 10.5px;
   line-height: 1.6;
   color: var(--vc-hud-muted);

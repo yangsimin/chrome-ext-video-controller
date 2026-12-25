@@ -1,17 +1,17 @@
 {
   "name": "Neutral Utility",
-  "version": "0.6.1",
+  "version": "0.7.0",
   "updated": "2026-12-25",
   "platform": "web",
   "direction": "No visual concept: system fonts, neutral greys, white surfaces and one functional blue accent. HUD stays a dark neutral panel.",
   "tokens": {
     "light": {
-      "bg": "#F6F6F7",
+      "bg": "#F4F4F6",
       "surface": "#FFFFFF",
-      "surface2": "#F1F1F3",
-      "surface3": "#E8E8EB",
-      "line": "#E5E5E8",
-      "lineStrong": "#D0D0D6",
+      "surface2": "#ECEEF2",
+      "surface3": "#E4E6EB",
+      "line": "#E1E2E7",
+      "lineStrong": "#C8CAD2",
       "text": "#18181B",
       "muted": "#66666F",
       "faint": "#6B6B74",
@@ -23,15 +23,19 @@
       "danger": "#D92D20",
       "warning": "#B54708",
       "success": "#067647",
-      "switchOff": "#D4D4D8"
+      "switchOff": "#D4D4D8",
+      "controlBg": "#FFFFFF",
+      "controlShadow": "inset 0 1px 2px rgba(16, 24, 40, 0.04)",
+      "accentBorder": "rgba(37, 99, 235, 0.32)",
+      "dangerBorder": "rgba(217, 45, 32, 0.26)"
     },
     "dark": {
-      "bg": "#111113",
-      "surface": "#19191D",
-      "surface2": "#232328",
-      "surface3": "#2C2C32",
-      "line": "#2A2A31",
-      "lineStrong": "#3D3D46",
+      "bg": "#0F1012",
+      "surface": "#17181C",
+      "surface2": "#1F2127",
+      "surface3": "#282B33",
+      "line": "#292B33",
+      "lineStrong": "#3E4250",
       "text": "#F4F4F5",
       "muted": "#A5A5AF",
       "faint": "#90909A",
@@ -43,21 +47,44 @@
       "danger": "#F97066",
       "warning": "#FDB022",
       "success": "#47CD89",
-      "switchOff": "#3A3A42"
+      "switchOff": "#3A3A42",
+      "controlBg": "#1C1E24",
+      "controlShadow": "inset 0 1px 2px rgba(0, 0, 0, 0.25)",
+      "accentBorder": "rgba(91, 140, 255, 0.42)",
+      "dangerBorder": "rgba(249, 112, 102, 0.32)"
     },
     "hud": {
-      "bg": "rgba(24, 24, 27, 0.97)",
-      "border": "rgba(255, 255, 255, 0.12)",
+      "bg": "rgba(22, 23, 27, 0.97)",
+      "raised": "#22242B",
+      "border": "rgba(255, 255, 255, 0.14)",
+      "borderStrong": "rgba(255, 255, 255, 0.28)",
+      "line": "rgba(255, 255, 255, 0.08)",
       "text": "#F4F4F5",
       "muted": "#A1A1AA",
       "accent": "#5B8CFF",
       "accentSolid": "#2F6BFF",
-      "helpPanel": "#1B1B1F"
+      "helpPanel": "rgba(22, 23, 27, 0.97)"
     }
   },
   "typography": {
-    "ui": ["-apple-system", "BlinkMacSystemFont", "SF Pro Text", "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "sans-serif"],
-    "mono": ["ui-monospace", "SF Mono", "SFMono-Regular", "Menlo", "Consolas", "monospace"],
+    "ui": [
+      "-apple-system",
+      "BlinkMacSystemFont",
+      "SF Pro Text",
+      "Segoe UI",
+      "PingFang SC",
+      "Hiragino Sans GB",
+      "Microsoft YaHei",
+      "sans-serif"
+    ],
+    "mono": [
+      "ui-monospace",
+      "SF Mono",
+      "SFMono-Regular",
+      "Menlo",
+      "Consolas",
+      "monospace"
+    ],
     "fonts": "system only"
   },
   "shape": {
@@ -74,5 +101,24 @@
     "base": "140-160ms",
     "signature": "toast countdown bar (2px) and 2px section rise"
   },
-  "components": ["BrandMark", "AppIcon", "ToggleSwitch", "NumberStepper", "KeyRecorder", "KeyCap", "Popup", "Options", "HudDock", "SourceList", "Toast", "HelpPanel"]
+  "components": [
+    "BrandMark",
+    "AppIcon",
+    "ToggleSwitch",
+    "NumberStepper",
+    "KeyRecorder",
+    "KeyCap",
+    "Popup",
+    "Options",
+    "HudDock",
+    "SourceList",
+    "Toast",
+    "HelpPanel"
+  ],
+  "layers": [
+    "L0 canvas --vc-bg",
+    "L1 cards --vc-surface + 1px --vc-line",
+    "L2 controls --vc-control-bg + 1px --vc-line-strong + inset shadow",
+    "L3 overlays dark HUD panels"
+  ]
 }

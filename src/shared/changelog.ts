@@ -11,6 +11,26 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '0.7.0',
+    date: '2026-12-25',
+    titleZh: '增强边框层次与明暗主题一致性',
+    titleEn: 'Clearer borders and consistent light/dark depth',
+    notesZh: [
+      '建立「画布 → 卡片 → 内嵌控件 → 浮层」表面层级，亮色与深色主题共用同一套边框、底色与阴影规则',
+      'Popup 状态区与常用快捷键改为描边卡片，便签加边框，画布与页眉分层，保持 16px 栅格与等宽按钮',
+      'Options 卡片补充标题分隔线，空状态改为内嵌描边盒，导航激活项与保存状态改为描边胶囊',
+      '输入框、步进器、分段控件与键帽补充控件底、描边与激活阴影；危险操作区使用柔和语义描边',
+      'HUD 悬浮入口、视频列表、Toast 与快捷键面板加强描边与内外层次，当前视频行增加蓝色内描边',
+    ],
+    notesEn: [
+      'Introduced a canvas → card → control → overlay surface hierarchy with one border, fill and shadow rule shared by light and dark themes',
+      'Popup status and essential-shortcut blocks are bordered cards again, with a framed note and a distinct canvas/header; 16px gutters and equal-width buttons stay intact',
+      'Options cards gained header dividers, empty states became inset bordered boxes, and active nav plus save status are bordered pills',
+      'Inputs, steppers, segmented controls and keycaps gained control fills, borders and active shadows; danger actions use a soft semantic border',
+      'HUD dock, source list, toast and shortcut sheet have stronger borders and depth; the current source row adds a blue inner outline',
+    ],
+  },
+  {
     version: '0.6.1',
     date: '2026-12-25',
     titleZh: '修复 Popup 间距与英文文案',

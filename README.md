@@ -2,7 +2,7 @@
 
 > 任意网页视频的通用键盘控制器 —— 把视频网站式的快捷键体验带到所有网页的 HTML5 `<video>` 上。
 
-- **当前版本**：v0.6.1
+- **当前版本**：v0.7.0
 - **形态**：Chrome / Edge / Firefox Manifest V3 浏览器扩展
 - **技术栈**：Vue 3 + Vite + TypeScript + UnoCSS
 - **设计原则**：本地优先、无网络请求、最小权限（仅 `storage`）、不修改站点页面结构、界面退到任务后面
@@ -64,7 +64,7 @@ pnpm pack:zip       # 打包 extension.zip（需先进生产构建）
 
 ## 配套文档与发布
 
-- [CHANGELOG.md](CHANGELOG.md)：v0.1.0 → v0.6.1 版本变更日志，Options 关于页同步展示
+- [CHANGELOG.md](CHANGELOG.md)：v0.1.0 → v0.7.0 版本变更日志，Options 关于页同步展示
 - [docs/PRIVACY.md](docs/PRIVACY.md)：隐私政策、本地数据清单与权限理由
 - [docs/STORE_LISTING.md](docs/STORE_LISTING.md)：商店名称/描述、权限说明、上架检查清单
 - [docs/REGRESSION.md](docs/REGRESSION.md)：自动化回归覆盖、代表站点人工验证清单、已知限制
@@ -172,6 +172,7 @@ pnpm pack:zip       # 打包 extension.zip（需先进生产构建）
 - **一个强调色**：蓝色 `#2563EB` 只出现在可操作、选中、聚焦与进行中的地方；错误/警告使用语义色。
 - **深色 HUD**：页面内悬浮入口、视频列表、Toast 与快捷键面板始终为深色中性面板，保证压在任何网页与视频上都可读。
 - **克制的动效**：120–160ms 状态过渡；仅保留 Toast 底部 2px 倒计时条与录制态蓝点呼吸，`prefers-reduced-motion` 下全部关闭。
+- **分层边框**：画布（浅灰底）→ 卡片（表面底 + 1px 描边）→ 内嵌控件（控件底 + 强描边 + 轻内阴影）→ 浮层（深色面板 + 投影）；亮暗主题共用同一套规则。
 
 不使用纸面纹理、马克笔式高亮、倾斜元素、自托管展示字体、演示舞台或黑色侧栏。
 
@@ -179,14 +180,15 @@ pnpm pack:zip       # 打包 extension.zip（需先进生产构建）
 
 | Token | 浅色（默认） | 深色 | 用途 |
 |-------|--------------|------|------|
-| `--vc-bg` | `#F6F6F7` | `#111113` | 页面底色 |
-| `--vc-surface` | `#FFFFFF` | `#19191D` | 卡片、Popup、输入框 |
-| `--vc-surface-2` | `#F1F1F3` | `#232328` | 次级底、hover、分段轨道 |
-| `--vc-line` / `--vc-line-strong` | `#E5E5E8` / `#D0D0D6` | `#2A2A31` / `#3D3D46` | 分隔线 / 描边 |
+| `--vc-bg` | `#F4F4F6` | `#0F1012` | 页面/画布底色 |
+| `--vc-surface` | `#FFFFFF` | `#17181C` | 卡片、Popup 页眉、活动导航 |
+| `--vc-surface-2` | `#ECEEF2` | `#1F2127` | 便签、hover、分段轨道 |
+| `--vc-line` / `--vc-line-strong` | `#E1E2E7` / `#C8CAD2` | `#292B33` / `#3E4250` | 卡片描边 / 控件描边 |
 | `--vc-text` / `--vc-muted` | `#18181B` / `#66666F` | `#F4F4F5` / `#A5A5AF` | 主文字 / 辅助文字 |
 | `--vc-accent` | `#2563EB` | `#2F6BFF` | 主按钮、开关开启、焦点、当前项 |
 | `--vc-danger` / `--vc-warning` / `--vc-success` | `#D92D20` / `#B54708` / `#067647` | `#F97066` / `#FDB022` / `#47CD89` | 语义状态 |
-| `--vc-hud-bg`（仅 Shadow DOM） | — | `rgba(24,24,27,.97)` | 悬浮入口、列表、Toast、面板 |
+| `--vc-hud-bg`（仅 Shadow DOM） | — | `rgba(22,23,27,.97)` | 列表、Toast、快捷键面板 |
+| `--vc-hud-raised`（仅 Shadow DOM） | — | `#22242B` | 悬浮入口与面板内按钮 |
 
 ### 关键组件
 
