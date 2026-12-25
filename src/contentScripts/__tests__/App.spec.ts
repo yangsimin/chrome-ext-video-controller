@@ -1,0 +1,109 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { flushPromises, mount } from '@vue/test-utils'
+
+import App from '../views/App.vue'
+
+const mocks = vi.hoisted(() => {
+  const storageData: Record<string, unknown> = {}
+  const changeListeners = new Set<(changes: Record<string, { newValue?: unknown }>, area: string) => void>()
+  const mockBrowser = {
+    storage: {
+      local: {
+        async get(key: string) {
+          return { [key]: storageData[key] }
+        },
+        async set(values: Record<string, unknown>) {
+          const changes: Record<string, { newValue?: unknown }> = {}
+          for (const [key, value] of Object.entries(values)) {
+            storageData[key] = value
+            changes[key] = { newValue: value }
+          }
+          changeListeners.forEach(listener => listener(changes, 'local'))
+        },
+      },
+      onChanged: {
+        addListener: (listener: (changes: Record<string, { newValue?: unknown }>, area: string) => void) => changeListeners.add(listener),
+        removeListener: (listener: (changes: Record<string, { newValue?: unknown }>, area: string) => void) => changeListeners.delete(listener),
+      },
+    },
+  }
+  return { storageData, changeListeners, mockBrowser }
+})
+
+vi.mock('webextension-polyfill', () => ({
+  default: mocks.mockBrowser,
+  storage: mocks.mockBrowser.storage,
+}))
+
+function dispatchKey(key: string, options: KeyboardEventInit = {}) {
+  window.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true, ...options }))
+}
+
+describe('content App integration', () => {
+  beforeEach(() => {
+    Object.defineProperty(navigator, 'language', { value: 'zh-CN', configurable: true })
+    Object.keys(mocks.storageData).forEach(key => delete mocks.storageData[key])
+    mocks.changeListeners.clear()
+    document.body.innerHTML = ''
+  })
+
+  it('mounts HUD for a video, handles shortcuts and help overlay', async () => {
+    const video = document.createElement('video')
+    video.setAttribute('src', 'https://example.com/movie.mp4')
+    document.body.appendChild(video)
+
+    const overlay = document.createElement('div')
+    document.body.appendChild(overlay)
+
+    const wrapper = mount(App, {
+      global: { provide: { overlayRoot: overlay } },
+      attachTo: document.body,
+    })
+    await flushPromises()
+
+    expect(wrapper.find('.vc-dock').exists()).toBe(true)
+
+    dispatchKey('x')
+    expect(video.playbackRate).toBeCloseTo(0.8, 2)
+    expect(overlay.querySelector('.vc-toast-key')?.textContent).toBe('x')
+    expect(overlay.querySelector('.vc-toast-text')?.textContent).toBe('速度：0.80x')
+
+    dispatchKey('?', { shiftKey: true })
+    await flushPromises()
+    expect(wrapper.find('.vc-help-backdrop').exists()).toBe(true)
+
+    dispatchKey('Escape')
+    await flushPromises()
+    expect(wrapper.find('.vc-help-backdrop').exists()).toBe(false)
+
+    // 输入框中不触发快捷键
+    const input = document.createElement('input')
+    document.body.appendChild(input)
+    input.focus()
+    const rateBefore = video.playbackRate
+    input.dispatchEvent(new KeyboardEvent('keydown', { key: 'x', bubbles: true, cancelable: true }))
+    expect(video.playbackRate).toBe(rateBefore)
+
+    wrapper.unmount()
+  })
+
+  it('hides HUD when site is disabled in settings', async () => {
+    mocks.storageData['video-controller:settings'] = {
+      schemaVersion: 1,
+      sites: { localhost: { disabled: true } },
+    }
+    const video = document.createElement('video')
+    video.setAttribute('src', 'https://example.com/movie.mp4')
+    document.body.appendChild(video)
+
+    const wrapper = mount(App, {
+      global: { provide: { overlayRoot: document.body.appendChild(document.createElement('div')) } },
+    })
+    await flushPromises()
+
+    expect(wrapper.find('.vc-dock').exists()).toBe(false)
+    dispatchKey('x')
+    expect(video.playbackRate).toBe(1)
+    wrapper.unmount()
+  })
+})

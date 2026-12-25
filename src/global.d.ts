@@ -1,6 +1,8 @@
 declare const __DEV__: boolean
 /** Extension name, defined in packageJson.name */
 declare const __NAME__: string
+/** Extension version, defined in packageJson.version */
+declare const __APP_VERSION__: string
 
 declare module '*.vue' {
   const component: any

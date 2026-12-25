@@ -1,11 +1,17 @@
-const TOAST_TEXT_COLOR = '#ff5159'
-const TOAST_BACKGROUND = 'rgba(0,0,0,0.9)'
-const TOAST_TEXT_SIZE = '20px'
-const TOAST_FADE_DURATION = 1000
+export interface ToastShowOptions {
+  key?: string
+  duration?: number
+  enabled?: boolean
+  position?: 'top-center' | 'bottom-right'
+}
 
-// 信息提示弹框
+const TOAST_FADE_DURATION = 160
+
+// 信息提示弹框：键帽 + 动作文案，固定覆盖层展示
 export class Toast {
   private divEl: HTMLDivElement
+  private keyEl: HTMLElement
+  private textEl: HTMLSpanElement
   private container: HTMLElement
   private timer: ReturnType<typeof setTimeout> | undefined
   private transitionTimer: ReturnType<typeof setTimeout> | undefined
@@ -14,34 +20,45 @@ export class Toast {
     this.container = container
     this.timer = undefined
     this.transitionTimer = undefined
-    // 1. 创建 toast 标签
+
     this.divEl = document.createElement('div')
-    // 2. 初始化样式
-    const style = {
-      position: 'fixed',
-      left: 0,
-      top: 0,
-      fontSize: TOAST_TEXT_SIZE,
-      fontWeight: '700',
-      color: TOAST_TEXT_COLOR,
-      padding: '20px',
-      margin: '20px',
-      zIndex: '99999999999999999',
-      backgroundColor: TOAST_BACKGROUND,
-      borderRadius: '99999px',
-      pointerEvents: 'none',
-    }
-    Object.assign(this.divEl.style, style)
+    this.divEl.className = 'vc-toast vc-toast--top-center'
+    this.divEl.setAttribute('role', 'status')
+    this.divEl.setAttribute('aria-live', 'polite')
+
+    this.keyEl = document.createElement('kbd')
+    this.keyEl.className = 'vc-toast-key'
+
+    this.textEl = document.createElement('span')
+    this.textEl.className = 'vc-toast-text'
+
+    this.divEl.append(this.keyEl, this.textEl)
   }
 
-  // 展示toast
-  show(text = '未设置文字', duration = 1000) {
+  show(text = '', options: ToastShowOptions = {}) {
     clearTimeout(this.timer)
     clearTimeout(this.transitionTimer)
     this.timer = undefined
     this.transitionTimer = undefined
 
-    this.divEl.textContent = text
+    if (options.enabled === false) {
+      this.divEl.remove()
+      return
+    }
+
+    this.textEl.textContent = text
+    if (options.key) {
+      this.keyEl.textContent = options.key
+      this.keyEl.hidden = false
+    }
+    else {
+      this.keyEl.textContent = ''
+      this.keyEl.hidden = true
+    }
+
+    this.divEl.classList.toggle('vc-toast--bottom-right', options.position === 'bottom-right')
+    this.divEl.classList.toggle('vc-toast--top-center', options.position !== 'bottom-right')
+
     this._resetOpacity()
     if (!this.divEl.isConnected)
       this.container.append(this.divEl)
@@ -49,15 +66,14 @@ export class Toast {
     this.timer = setTimeout(() => {
       this.timer = undefined
       this._hide()
-    }, duration)
+    }, options.duration ?? 1000)
   }
 
-  // 淡出并移除
   private _hide() {
     if (!this.divEl.isConnected)
       return
 
-    this.divEl.style.transition = `${TOAST_FADE_DURATION}ms`
+    this.divEl.style.transition = `opacity ${TOAST_FADE_DURATION}ms ease-in`
     this.divEl.style.opacity = '0'
     this.transitionTimer = setTimeout(() => {
       this.transitionTimer = undefined
@@ -65,12 +81,8 @@ export class Toast {
     }, TOAST_FADE_DURATION)
   }
 
-  // 重置样式
   private _resetOpacity() {
-    const style = {
-      opacity: 1,
-      transition: 'none',
-    }
-    Object.assign(this.divEl.style, style)
+    this.divEl.style.transition = 'none'
+    this.divEl.style.opacity = '1'
   }
 }
