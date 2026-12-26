@@ -41,7 +41,7 @@ Video Controller（以下简称“本扩展”）是一个纯本地运行的浏�
 
 如有隐私相关问题，请通过项目仓库 GitHub Issues 联系维护者：
 
-- https://github.com/yangsimin/chrome-ext-video-controller/issues
+- https://github.com/yangsimin/ext-video-controller/issues
 
 ## 变更
 

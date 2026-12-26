@@ -1,5 +1,5 @@
 {
-  "name": "video-controller",
+  "name": "ext-video-controller",
   "displayName": "Video Controller",
   "version": "0.8.0",
   "private": true,
